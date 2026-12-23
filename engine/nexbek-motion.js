@@ -25,7 +25,7 @@ function setScene(){
  $('sceneTitle').textContent=s.title;$('bubble').textContent=s.line;$('voice').textContent=s.voice;
  document.querySelectorAll('.scenes button').forEach((b,j)=>b.classList.toggle('active',i===j));
 }
-scenes.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+s.title.replace(/^\\S+ /,'');b.addEventListener('click',()=>seek(s.a));$('scenes').appendChild(b);});
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+s.title.replace(/^\S+ /,'');b.addEventListener('click',()=>seek(s.a));$('scenes').appendChild(b);});
 function rounded(x,y,w,h,r,fill,stroke='#435575',lw=7){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke();}
 }
