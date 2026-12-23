@@ -1,0 +1,14 @@
+# Generated exports and large media
+episodes/**/export/
+assets/audio/mixes/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.zip
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
