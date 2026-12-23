@@ -1,0 +1,17 @@
+{
+  "id": "001-birinchi-uygonish",
+  "title": "Birinchi uyg‘onish",
+  "durationSeconds": 110,
+  "format": { "aspectRatio": "9:16", "width": 1080, "height": 1920, "fps": 30 },
+  "scenes": [
+    { "id": "digital-world", "start": 0, "end": 15, "action": "idle" },
+    { "id": "awakening", "start": 15, "end": 35, "action": "wake-wonder" },
+    { "id": "portal", "start": 35, "end": 50, "action": "walk-wonder" },
+    { "id": "nature", "start": 50, "end": 75, "action": "walk" },
+    { "id": "butterfly", "start": 75, "end": 100, "action": "walk-run-stumble-fall-recover" },
+    { "id": "ending", "start": 100, "end": 110, "action": "cheer" }
+  ],
+  "character": { "asset": "character/model/nexbek.riv", "artboard": "NEXBEK", "stateMachine": "NEXBEK" },
+  "audio": { "nexbekVoice": null, "narratorVoice": null, "music": null, "sfx": [] },
+  "status": "prototype"
+}
