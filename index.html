@@ -1,13 +1,70 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17224d"><title>NEXBEK — Birinchi uyg‘onish</title>
+<html lang="uz"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17224d"><title>NEXBEK — Professional 2D animatsiya muhiti</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101936;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:900px;margin:auto;padding:12px}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px 12px}.logo{font-weight:1000;letter-spacing:.16em;color:#9ef1ff;font-size:20px}.sublogo{font-size:10px;letter-spacing:.1em;color:#b8c6eb}.tag{font-size:11px;color:#d8e2ff}.stage{position:relative;width:min(100%,540px);margin:auto;aspect-ratio:9/16;overflow:hidden;border:4px solid #fff;border-radius:24px;background:#ffd66f;box-shadow:0 14px 40px #0007}.stage canvas{width:100%;height:100%;display:block}.overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:5%}.scene-title{align-self:flex-start;background:#ffffffdf;color:#202344;border:3px solid #202344;border-radius:15px;padding:7px 12px;font-weight:900;font-size:clamp(11px,2.5vw,16px);box-shadow:3px 4px 0 #20234455}.bubble{align-self:center;position:relative;max-width:90%;background:#fff;color:#202344;border:3px solid #202344;border-radius:20px;padding:12px 17px;text-align:center;font-weight:900;font-size:clamp(17px,4vw,25px);line-height:1.18;box-shadow:4px 5px 0 #20234455;min-height:50px}.bubble:after{content:"";position:absolute;bottom:-17px;left:48%;border-width:16px 12px 0;border-style:solid;border-color:#202344 transparent transparent}.bubble:before{content:"";position:absolute;z-index:1;bottom:-12px;left:calc(48% + 2px);border-width:13px 10px 0;border-style:solid;border-color:white transparent transparent}.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:13px auto 8px}.controls button,.scenes button{border:2px solid #dceaff;border-radius:13px;background:#26365f;color:white;font-weight:800;padding:10px 13px}.controls .go{background:#18a7c9;color:#08213a}.progress{width:min(100%,540px);margin:8px auto;height:8px;border-radius:9px;background:#34466d;overflow:hidden}.progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#5ee7ff,#ffe36e)}.readout{width:min(100%,540px);margin:auto;display:flex;justify-content:space-between;font-size:12px;color:#bdcbed}.scenes{width:min(100%,540px);margin:10px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.scenes button{font-size:11px;padding:9px 4px}.scenes button.active{background:#fbe58c;color:#202344;border-color:#fff}.voice{width:min(100%,540px);margin:12px auto;background:#1c2b51;border:1px solid #526795;border-radius:15px;padding:12px 14px}.voice b{font-size:13px;color:#9ef1ff}.voice p{margin:6px 0 0;font-size:14px;line-height:1.4}.hint{width:min(100%,540px);margin:10px auto 18px;color:#b9c9e9;font-size:12px;line-height:1.5}
-</style></head><body><main>
-<header class="head"><div><div class="logo">NEXBEK ✦</div><div class="sublogo">RAQAMLI OLAMDAN KELGAN MEHMON</div></div><div class="tag">1-EPIZOD · v0.2</div></header>
-<section class="stage"><canvas id="cv" width="720" height="1280"></canvas><div class="overlay"><div class="scene-title" id="sceneTitle">🌌 1. Raqamli olam</div><div class="bubble" id="bubble">Bir kuni, raqamli olamda...</div></div></section>
-<div class="readout"><span id="time">00:00 / 01:50</span><span id="state">Tayyor</span></div><div class="progress"><i id="fill"></i></div>
-<div class="controls"><button class="go" id="play">▶ BOSHLASH</button><button id="restart">↺ QAYTA</button><button id="prev">−5s</button><button id="next">+5s</button></div>
-<nav class="scenes" id="scenes"></nav>
-<section class="voice"><b>🎙 OVOZ YOZISH MATNI</b><p id="voice">Raqamli olamning sokin bag‘rida, kichik bir robot asta-sekin uyg‘ona boshladi.</p></section>
-<p class="hint">Ekran yozuvini yoqing, telefonni vertikal tuting va BOSHLASH tugmasini bosing. Bu versiyada rangli multfilm uslubi, jonli mimika, sakrash, qo‘l harakatlari, nutq bulutchalari va emoji reaksiyalar qo‘shildi. Ovoz alohida yoziladi.</p>
-</main><script src="engine/nexbek-motion.js" defer></script></body></html>
+*{box-sizing:border-box}body{margin:0;background:#101936;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:auto;padding:12px}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px 12px}
+.logo{font-weight:1000;letter-spacing:.16em;color:#9ef1ff;font-size:20px}.sublogo{font-size:10px;letter-spacing:.1em;color:#b8c6eb}.tag{font-size:11px;color:#d8e2ff;text-align:right}
+.stage{position:relative;width:min(100%,540px);margin:auto;aspect-ratio:9/16;overflow:hidden;border:4px solid #fff;border-radius:24px;background:#ffd66f;box-shadow:0 14px 40px #0007}
+.pixi-canvas,.rive-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.pixi-canvas{z-index:1}.rive-canvas{z-index:2;pointer-events:none}.rive-canvas[hidden]{display:none}
+.overlay{position:absolute;z-index:3;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:5%}
+.scene-title{align-self:flex-start;background:#ffffffdf;color:#202344;border:3px solid #202344;border-radius:15px;padding:7px 12px;font-weight:900;font-size:clamp(11px,2.5vw,16px);box-shadow:3px 4px 0 #20234455}
+.bubble{align-self:center;max-width:90%;background:#fff;color:#202344;border:3px solid #202344;border-radius:20px;padding:12px 17px;text-align:center;font-weight:900;font-size:clamp(17px,4vw,25px);line-height:1.18;box-shadow:4px 5px 0 #20234455;min-height:50px}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:13px auto 8px}button{border:2px solid #dceaff;border-radius:13px;background:#26365f;color:white;font-weight:800;padding:10px 13px}button.go{background:#18a7c9;color:#08213a}
+.progress{width:min(100%,540px);margin:8px auto;height:8px;border-radius:9px;background:#34466d;overflow:hidden}.progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#5ee7ff,#ffe36e)}
+.readout{width:min(100%,540px);margin:auto;display:flex;justify-content:space-between;font-size:12px;color:#bdcbed}
+.scenes{width:min(100%,540px);margin:10px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.scenes button{font-size:11px;padding:9px 4px}.scenes button.active{background:#fbe58c;color:#202344;border-color:#fff}
+.voice,.status{width:min(100%,540px);margin:12px auto;background:#1c2b51;border:1px solid #526795;border-radius:15px;padding:12px 14px}
+.voice b,.status b{font-size:13px;color:#9ef1ff}.voice p,.status p{margin:6px 0 0;font-size:14px;line-height:1.4}
+.hint{width:min(100%,540px);margin:10px auto 18px;color:#b9c9e9;font-size:12px;line-height:1.5}
+</style>
+<script src="https://unpkg.com/@rive-app/webgl2@2.40.1"></script></head><body><main>
+<header class="head"><div><div class="logo">NEXBEK ✦</div><div class="sublogo">RAQAMLI OLAMDAN KELGAN MEHMON</div></div><div class="tag">1-EPIZOD · HYBRID ENGINE v0.1</div></header>
+<section class="stage" id="stage"><canvas id="pixi-host" aria-label="NEXBEK sahnasi"></canvas><canvas id="rive-character" class="rive-canvas" hidden></canvas>
+<div class="overlay"><div class="scene-title" id="sceneTitle">🌌 Raqamli olam</div><div class="bubble" id="subtitle">Bir kuni, raqamli olamda...</div></div></section>
+<div class="readout"><span id="time">00:00 / 01:50</span><span id="status">Yuklanmoqda...</span></div><div class="progress"><i id="progress"></i></div>
+<div class="controls"><button class="go" id="play">▶ BOSHLASH</button><button id="restart">↺ QAYTA</button><button id="back">−5s</button><button id="forward">+5s</button></div>
+<nav class="scenes" id="scenes" aria-label="Epizod sahnalari"></nav>
+<section class="voice"><b>🎙 OVOZ YOZISH MATNI</b><p id="voiceText">Raqamli olamning sokin bag‘rida, kichik bir robot asta-sekin uyg‘ona boshladi.</p></section>
+<section class="status"><b>ISHCHI HOLAT</b><p id="engineStatus">PixiJS sahnasi yuklanmoqda. Rive uchun tasdiqlangan NEXBEK modeli hali yaratilmagan.</p></section>
+<p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. Hozircha vaqtinchalik PixiJS robot modeli ishlatiladi. Yakuniy NEXBEK modeli Rive’da chizilib, skelet va mimika bilan rig qilingach shu sahnaga ulanadi. Ovoz alohida yoziladi.</p>
+</main>
+<script type="module">
+import { PixiStage } from "./engine/renderer/pixi-stage.js";
+import { RiveCharacter } from "./engine/character/rive-character.js";
+import { EpisodeDirector, EPISODE_SCENES } from "./engine/director/episode-director.js";
+const $ = (id) => document.getElementById(id);
+const stage = new PixiStage($("stage"));
+const ui = { play:$("play"), status:$("status"), title:$("sceneTitle"), subtitle:$("subtitle"),
+ time:$("time"), progress:$("progress"), sceneButtons:[] };
+try {
+ await stage.init();
+ const character = new RiveCharacter($("rive-character"), stage.character);
+ const loaded = await character.load();
+ const director = new EpisodeDirector({ stage, character, ui });
+ EPISODE_SCENES.forEach((scene,index) => {
+  const button=document.createElement("button");
+  button.textContent=(index+1)+". "+scene.title.split(" ").slice(1).join(" ");
+  button.addEventListener("click",()=>director.seek(scene.start));
+  $("scenes").appendChild(button);ui.sceneButtons.push(button);
+ });
+ $("play").addEventListener("click",()=>{
+  if(director.playing){director.pause();}
+  else{director.play();ui.play.textContent="Ⅱ PAUZA";ui.status.textContent="Ijro etilmoqda";}
+ });
+ $("restart").addEventListener("click",()=>director.restart());
+ $("back").addEventListener("click",()=>director.seek(director.time-5));
+ $("forward").addEventListener("click",()=>director.seek(director.time+5));
+ window.addEventListener("resize",()=>character.resize(),{passive:true});
+ director.update();
+ $("engineStatus").textContent=loaded
+  ?"Rive personaj modeli yuklandi."
+  :"PixiJS vaqtinchalik modeli faol. Rive .riv personaj fayli hali mavjud emas.";
+ ui.status.textContent="Tayyor";
+} catch(error) {
+ console.error("NEXBEK engine init failed:",error);
+ $("engineStatus").textContent="Dvigatel yuklanmadi. Internet aloqasi va brauzer konsolini tekshiring.";
+ ui.status.textContent="Xatolik";
+}
+</script></body></html>
