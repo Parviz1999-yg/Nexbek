@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000">
+<defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#e8f0f7"/><stop offset=".58" stop-color="#9eafc0"/><stop offset=".82" stop-color="#f7fbff"/><stop offset="1" stop-color="#8a9caf"/>
+    </linearGradient>
+    <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#aebdcb"/><stop offset=".5" stop-color="#65788e"/><stop offset="1" stop-color="#dce6ef"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#243b5b"/><stop offset="1" stop-color="#101d36"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#baf7ff"/><stop offset=".35" stop-color="#42d9ff"/><stop offset="1" stop-color="#087dc7"/>
+    </linearGradient>
+    <linearGradient id="chest" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fdff"/><stop offset="1" stop-color="#9aafc4"/>
+    </linearGradient>
+  </defs>
+<g id="ARM_LEFT" transform="translate(326 488)">
+      <g id="ARM_LEFT_UPPER">
+        <path d="M-5 -4 Q-38 15 -52 78 L-16 101 Q15 48 20 8Z" fill="url(#metal)" stroke="#53677e" stroke-width="8"/>
+        <path d="M-14 14 Q-30 44 -35 69" fill="none" stroke="#fff" stroke-width="7" opacity=".65" stroke-linecap="round"/>
+      </g>
+      <g id="ARM_LEFT_ELBOW" transform="translate(-28 87)">
+        <circle r="23" fill="url(#metalDark)" stroke="#53677e" stroke-width="7"/>
+        <circle r="8" fill="#e9f3fa"/>
+      </g>
+      <g id="ARM_LEFT_LOWER" transform="translate(-28 87)">
+        <path d="M-17 -5 Q-45 37 -36 91 L2 101 Q22 49 17 7Z" fill="url(#metal)" stroke="#53677e" stroke-width="8"/>
+      </g>
+      <g id="HAND_LEFT" transform="translate(-15 181)">
+        <path d="M-24 -5 Q-38 8 -33 35 Q-30 58 -7 61 Q19 61 26 39 L22 6 Q12 -12 -1 1 L-5 19 L-9 -4Z" fill="url(#metal)" stroke="#53677e" stroke-width="7" stroke-linejoin="round"/>
+      </g>
+    </g>
+</svg>
