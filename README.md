@@ -25,9 +25,9 @@ Arxitektura: [docs/production-architecture.md](docs/production-architecture.md).
 
 | Bosqich | Ishlar | Holat / chiqish mezoni |
 |---|---|---|
-| 0. Platforma | Rive + PixiJS + JS arxitekturasi, brauzer runtime, GitHub Pages | Modul skeleti mavjud; JSON timeline ulandi; brauzer smoke-testlari hali kerak |
-| 1. Personaj dizayni | Turnaround, rang/material palitrasi, mimika varaqasi, proporsiyalarni tasdiqlash | **Joriy bosqich.** Dastlabki konsept varaqasi yaratildi; model hali tasdiqlanmagan |
-| 2. Rive modeli va rig | Qatlamli vektor model, skelet/jointlar, yuz boshqaruvi, state machine va animatsiyalar | .riv hali yo‘q; rig tugallangan deb hisoblanmaydi |
+| 0. Platforma | Rive + PixiJS + JS arxitekturasi, brauzer runtime, GitHub Pages | Modul skeleti va JSON timeline mavjud; brauzer smoke-testlari hali kerak |
+| 1. Personaj dizayni | Turnaround, rang/material palitrasi, mimika varaqasi, proporsiyalarni tasdiqlash | **Joriy bosqich.** Qatlamli front-view SVG va pivot xaritasi tayyor; A1–A4 tasdiqlari kutilmoqda |
+| 2. Rive modeli va rig | Qatlamli vektor model, skelet/jointlar, yuz boshqaruvi, state machine va animatsiyalar | SVG manba tayyorlandi; Rive Editor’da import, rig va animatsiya hali bajarilmagan; .riv yo‘q |
 | 3. PixiJS sahnalari | 6 sahna foni, qatlamlar, kamera, muhit animatsiyasi, zarrachalar va o‘tishlar | Hozircha rangli vaqtinchalik fonlar; sahna bezaklari va muhit animatsiyasi hali kerak |
 | 4. Epizod rejissyori | JSON timeline, Rive state inputlari, pause/play/seek/restart, subtitr va audio sinxroni | JSON sahnalar va motion cue’lar ishlatilmoqda; Rive inputlari va audio hali ulanmagan |
 | 5. Ovoz | NEXBEK va hikoyachi uchun bepul TTS sinovlari, dialog/narratsiya/SFX | Ovoz ID va litsenziya shartlari qayd etilgandan keyin tanlanadi |
@@ -35,34 +35,36 @@ Arxitektura: [docs/production-architecture.md](docs/production-architecture.md).
 
 ### Joriy ish tartibi
 
-1. Dastlabki NEXBEK konseptini ko‘rib chiqish va A1–A3 dizayn tasdig‘ini olish.
-2. Tasdiqlangan ko‘rinishni qatlamli vektor artwork sifatida qayta qurish.
-3. Rive uchun qatlamlar, pivotlar va rig xaritasini yakunlash.
-4. Rive Editor’da rig va zarur animatsiyalarni yaratish; .riv faylini repository’ga qo‘shish.
-5. Rive runtime’ni PixiJS sahnasi bilan bog‘lash va state machine inputlarini haqiqiy fayl bilan tekshirish.
-6. Birinchi epizodning olti sahnasini muhit, effekt va kamera harakatlari bilan boyitish.
-7. Ovoz, subtitr, musiqa va effektlarni sinxronlash.
-8. Eksport, Android Chrome sinovi va sifat nazoratidan o‘tkazish.
+1. SVG front master va pivot xaritasini ko‘rib chiqish; A1–A4 dizayn tasdig‘ini olish.
+2. 3/4, yon va orqa ko‘rinishlarni yaratib, proporsiyalarni tekshirish.
+3. Ko‘z qovoqlari, og‘iz shakllari va mimika variantlarini alohida vektor qatlamlariga ajratish.
+4. Rive Editor’da SVG’ni import qilish, qatlamlarni saqlash va rig qurish.
+5. Walk/run foot locking, IK, stumble/fall/recover va expression blend testlarini bajarish.
+6. Rive runtime’ni PixiJS sahnasi bilan bog‘lash va state machine inputlarini haqiqiy fayl bilan tekshirish.
+7. Birinchi epizodning olti sahnasini muhit, effekt va kamera harakatlari bilan boyitish.
+8. Ovoz, subtitr, musiqa va effektlarni sinxronlash; eksport va QC.
 
 **Ish qoidasi:** har bir bosqich natijasi va tekshiruv holati shu README hamda tegishli hujjatlarda yangilanadi. Tugallanmagan ish “bajarildi” deb belgilanmaydi.
 
 ## Repository
 
 ~~~text
-character/       Rive modeli, rig va mimika
-engine/core/     Umumiy runtime konfiguratsiyasi
-engine/character Rive runtime adapter
-engine/director/ JSON timeline va epizod boshqaruvi
-engine/renderer/ PixiJS sahna renderer
-episodes/        Epizod ma’lumotlari va motion cue’lar
-assets/          Fon, audio va effektlar
-docs/            Serial Bible va ishlab chiqarish hujjatlari
+character/model/source/  Layered SVG master and rig-preparation map
+character/rig/           Rive hierarchy and animation contract
+engine/core/             Runtime configuration
+engine/character/        Rive runtime adapter
+engine/director/         JSON timeline and episode control
+engine/renderer/         PixiJS stage renderer
+episodes/                Episode data and motion cues
+assets/                  Background, audio and effects
+docs/                    Series Bible and production documentation
 ~~~
 
 ## Texnik holat
 
 - PixiJS vaqtinchalik personaj — faqat fallback; tasdiqlangan NEXBEK modeli emas.
-- Rive .riv modeli hali yaratilmagan. Rive rig va animatsiya tugallanmadi.
+- Qatlamli SVG front-view manba mavjud, ammo u hali tasdiqlangan turnaround emas.
+- Rive .riv modeli, rig, animatsiya va state machine hali yaratilmagan.
 - JSON motion cue’lar PixiJS fallback harakatlarini boshqaradi; Rive state-machine inputlari hali ulanmagan.
 - Ovozlar hali tanlanmagan; mavjud Voice Bible bo‘yicha sinovdan o‘tkaziladi.
 - Yakuniy video eksport pipeline’i hali qurilmagan.
