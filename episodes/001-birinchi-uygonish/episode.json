@@ -4,12 +4,50 @@
   "durationSeconds": 110,
   "format": { "aspectRatio": "9:16", "width": 1080, "height": 1920, "fps": 30 },
   "scenes": [
-    { "id": "digital-world", "start": 0, "end": 15, "action": "idle" },
-    { "id": "awakening", "start": 15, "end": 35, "action": "wake-wonder" },
-    { "id": "portal", "start": 35, "end": 50, "action": "walk-wonder" },
-    { "id": "nature", "start": 50, "end": 75, "action": "walk" },
-    { "id": "butterfly", "start": 75, "end": 100, "action": "walk-run-stumble-fall-recover" },
-    { "id": "ending", "start": 100, "end": 110, "action": "cheer" }
+    {
+      "id": "digital-world", "start": 0, "end": 15,
+      "title": "🌌 Raqamli olam", "subtitle": "Bir kuni, raqamli olamda...",
+      "motionCues": [{ "start": 0, "end": 15, "state": "idle" }]
+    },
+    {
+      "id": "awakening", "start": 15, "end": 35,
+      "title": "🤖 Uyg‘onish", "subtitle": "Hmm... Bu nima?",
+      "motionCues": [
+        { "start": 15, "end": 22, "state": "wake" },
+        { "start": 22, "end": 35, "state": "wonder" }
+      ]
+    },
+    {
+      "id": "portal", "start": 35, "end": 50,
+      "title": "🌀 Sirli portal", "subtitle": "Voy! Bu qayerga olib boradi?",
+      "motionCues": [
+        { "start": 35, "end": 42, "state": "wonder" },
+        { "start": 42, "end": 50, "state": "walk" }
+      ]
+    },
+    {
+      "id": "nature", "start": 50, "end": 75,
+      "title": "🌳 Yangi olam", "subtitle": "Bu tovushlar... ajoyib!",
+      "motionCues": [{ "start": 50, "end": 75, "state": "walk" }]
+    },
+    {
+      "id": "butterfly", "start": 75, "end": 100,
+      "title": "🦋 Kapalak bilan uchrashuv", "subtitle": "Sen ham raqamlimisan?",
+      "motionCues": [
+        { "start": 75, "end": 82, "state": "walk" },
+        { "start": 82, "end": 85, "state": "wonder" },
+        { "start": 85, "end": 88, "state": "run" },
+        { "start": 88, "end": 90, "state": "stumble" },
+        { "start": 90, "end": 92, "state": "fall" },
+        { "start": 92, "end": 96, "state": "recover" },
+        { "start": 96, "end": 100, "state": "wonder" }
+      ]
+    },
+    {
+      "id": "ending", "start": 100, "end": 110,
+      "title": "⭐ Davomi bor...", "subtitle": "Bu hali boshlanishi edi!",
+      "motionCues": [{ "start": 100, "end": 110, "state": "cheer" }]
+    }
   ],
   "character": { "asset": "character/model/nexbek.riv", "artboard": "NEXBEK", "stateMachine": "NEXBEK" },
   "audio": { "nexbekVoice": null, "narratorVoice": null, "music": null, "sfx": [] },
