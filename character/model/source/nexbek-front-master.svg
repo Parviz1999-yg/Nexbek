@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="900" height="1000" viewBox="0 0 900 1000" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000" role="img" aria-labelledby="title desc">
   <title id="title">NEXBEK — layered vector character master</title>
   <desc id="desc">Front-view silver friendly robot with blue illuminated eyes and NEX chest emblem. Separate named groups are prepared for 2D rigging.</desc>
   <defs>
@@ -107,7 +107,7 @@
       </g>
       <g id="NEX_EMBLEM" transform="translate(0 92)">
         <rect x="-51" y="-27" width="102" height="54" rx="16" fill="#173b68" stroke="#b9f4ff" stroke-width="4"/>
-        <path d="M-34 15 V-15 L-8 15 V-15 M3 15 V-15 H33" fill="none" stroke="url(#blue)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowBlue)"/>
+        <path d="M-34 15 V-15 L-8 15 V-15 M3 15 V-15 H33" fill="none" stroke="url(#blue)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     </g>
 
@@ -137,7 +137,7 @@
       </g>
       <g id="EYE_RIGHT" transform="translate(54 -13)">
         <ellipse rx="28" ry="39" fill="#0b2546" stroke="#6a94b5" stroke-width="5"/>
-        <ellipse rx="19" ry="29" fill="url(#blue)" filter="url(#glowBlue)"/>
+        <ellipse rx="19" ry="29" fill="url(#blue)"/>
         <ellipse cx="-5" cy="-12" rx="6" ry="9" fill="#fff" opacity=".95"/>
       </g>
       <g id="MOUTH">
