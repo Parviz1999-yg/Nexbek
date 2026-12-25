@@ -1,6 +1,6 @@
 # NEXBEK — Rive Rig and Expression Build Sheet
 
-**Status:** SVG source preparation expanded; Rive Editor rig and .riv export are still pending.
+**Status:** Master SVG now contains editable facial alternative layers; Rive Editor rig, import validation and .riv export are still pending.
 
 ## Fixed identity
 Silver smooth metallic body; rounded oversized head; dark face panel; large luminous blue eyes; illuminated NEX chest mark. Keep silhouette, eye spacing, head/body ratio, chest mark and material palette constant.
@@ -26,7 +26,7 @@ Silver smooth metallic body; rounded oversized head; dark face panel; large lumi
 - Use constraints/IK for foot placement; do not animate the full leg as one rigid piece.
 
 ## Facial component library
-The standalone face sheet is a visual source library, not a pre-rigged face. Rebuild its shapes as editable vector geometry under the corresponding face groups in the master artwork.
+The master SVG now contains named eye, eyelid, mouth and brow alternatives under the corresponding facial groups. The standalone face sheet remains the visual reference library. The alternatives are source layers, not an already animated face rig; import them into Rive and validate that opacity-hidden layers remain independently selectable.
 
 | Component ID | Shape / purpose |
 |---|---|
@@ -46,10 +46,10 @@ The standalone face sheet is a visual source library, not a pre-rigged face. Reb
 
 Implementation rules:
 - Keep left/right eye geometry independently addressable; retain the same eye spacing and screen position.
-- Use eyelid masks or replacement shapes for blink; do not scale the eyeball vertically to fake a blink.
-- Mouth variants must occupy the same anchor and baseline so swaps do not jump.
+- Eye alternatives are grouped under EYE_LEFT / EYE_RIGHT; animate visibility/opacity between OPEN, HALF, CLOSED and SURPRISED. Use eyelid masks or replacement shapes for blink; do not scale the eyeball vertically to fake a blink.
+- Mouth variants are grouped under MOUTH and share one anchor; animate visibility/opacity so swaps do not jump.
 - Use discrete viseme states for the first pass (neutral, A, O); add morphing only if it remains stable after Rive import.
-- Brows should rotate/translate subtly around their inner/outer pivots; avoid changing the face silhouette.
+- Brow alternatives are grouped under BROW_LEFT / BROW_RIGHT; switch or subtly transform around their pivots and avoid changing the face silhouette.
 - Build expression presets from combinations of eyes, mouth and brows: idle, curious, surprised, happy, worried, speaking.
 - Blink must close briefly and reopen; stagger occasional blinks and never hold a closed-eye state.
 
