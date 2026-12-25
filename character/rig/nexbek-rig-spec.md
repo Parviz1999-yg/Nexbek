@@ -1,12 +1,13 @@
 # NEXBEK — Rive Rig and Expression Build Sheet
 
-**Status:** Source preparation updated; Rive Editor rig and .riv export are still pending.
+**Status:** SVG source preparation expanded; Rive Editor rig and .riv export are still pending.
 
 ## Fixed identity
 Silver smooth metallic body; rounded oversized head; dark face panel; large luminous blue eyes; illuminated NEX chest mark. Keep silhouette, eye spacing, head/body ratio, chest mark and material palette constant.
 
 ## Import source
-- Master: character/model/source/nexbek-front-master.svg
+- Master: `character/model/source/nexbek-front-master.svg`
+- Face component source: `character/model/source/nexbek-face-components.svg`
 - Canvas: 900×1000; viewBox 0 0 900 1000.
 - Root: NEXBEK_ROOT; pelvis/root pivot: approximately (450,700).
 - Body groups: TORSO, NECK, HEAD, ARM_LEFT, ARM_RIGHT, LEG_LEFT, LEG_RIGHT.
@@ -24,13 +25,33 @@ Silver smooth metallic body; rounded oversized head; dark face panel; large lumi
 - Ankle/foot pivots: local (0,216) within each leg.
 - Use constraints/IK for foot placement; do not animate the full leg as one rigid piece.
 
-## Facial expression shapes
-Create named alternatives, not destructive edits:
-- Eyes: EYE_OPEN, EYE_HALF, EYE_CLOSED, EYE_SURPRISED.
-- Mouth: MOUTH_NEUTRAL, MOUTH_SMILE, MOUTH_OPEN, MOUTH_TALK_A, MOUTH_TALK_O.
-- Brows: BROW_NEUTRAL, BROW_RAISED, BROW_WORRIED.
-- Expression blends: idle, curious, surprised, happy, worried, speaking.
-- Blink: short close-open cycle; stagger occasional blinks; never hold a blink.
+## Facial component library
+The standalone face sheet is a visual source library, not a pre-rigged face. Rebuild its shapes as editable vector geometry under the corresponding face groups in the master artwork.
+
+| Component ID | Shape / purpose |
+|---|---|
+| EYE_OPEN | Default luminous eye |
+| EYE_HALF | Relaxed / sleepy eyelid mask |
+| EYE_CLOSED | Blink pose |
+| MOUTH_NEUTRAL | Resting mouth |
+| MOUTH_SMILE | Friendly smile |
+| MOUTH_OPEN | Surprise / emphasis |
+| MOUTH_TALK_A | Open vowel pose |
+| MOUTH_TALK_O | Rounded vowel pose |
+| BROW_NEUTRAL | Calm baseline |
+| BROW_RAISED | Curious / surprised |
+| BROW_SOFT | Gentle friendly expression |
+| BROW_WORRIED | Concern |
+| BROW_ASYMMETRIC | Playful curiosity |
+
+Implementation rules:
+- Keep left/right eye geometry independently addressable; retain the same eye spacing and screen position.
+- Use eyelid masks or replacement shapes for blink; do not scale the eyeball vertically to fake a blink.
+- Mouth variants must occupy the same anchor and baseline so swaps do not jump.
+- Use discrete viseme states for the first pass (neutral, A, O); add morphing only if it remains stable after Rive import.
+- Brows should rotate/translate subtly around their inner/outer pivots; avoid changing the face silhouette.
+- Build expression presets from combinations of eyes, mouth and brows: idle, curious, surprised, happy, worried, speaking.
+- Blink must close briefly and reopen; stagger occasional blinks and never hold a closed-eye state.
 
 ## State machine
 Artboard and machine names: NEXBEK / NEXBEK.
@@ -39,7 +60,7 @@ Inputs to create exactly:
 - Triggers: wake, stumble, fall, recover, cheer.
 - Booleans: isMoving, isRunning, isTalking.
 - Numbers: movementSpeed, lookDirection, emotion.
-The JavaScript adapter now binds boolean and trigger inputs by these names. Number inputs are reserved for the next integration pass.
+The JavaScript adapter currently binds boolean and trigger inputs by these names. Number inputs are reserved for the next integration pass.
 
 ## Motion quality gates
 1. Walk/run must use foot IK or pinned foot contacts; no skating.
