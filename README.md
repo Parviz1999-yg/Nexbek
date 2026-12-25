@@ -19,28 +19,28 @@ Arxitektura: [docs/production-architecture.md](docs/production-architecture.md).
 **001 — Birinchi uyg‘onish**
 - 110 soniya; 9:16; 1080×1920 eksport maqsadi; 30 FPS.
 - Olti sahna: raqamli olam, uyg‘onish, portal, tabiat, kapalak, yakun.
-- Ssenariy va timeline: [episodes/001-birinchi-uygonish/episode.json](episodes/001-birinchi-uygonish/episode.json).
+- Ssenariy va motion cue timeline: [episodes/001-birinchi-uygonish/episode.json](episodes/001-birinchi-uygonish/episode.json).
 
 ## Ishlab chiqarish rejasi va holati
 
 | Bosqich | Ishlar | Holat / chiqish mezoni |
 |---|---|---|
-| 0. Platforma | Rive + PixiJS + JS arxitekturasi, brauzer runtime, GitHub Pages | Asosiy skelet mavjud; brauzer smoke-testlari hali yakunlanmagan |
-| 1. Personaj dizayni | A yo‘nalishida old/yon/orqa turnaround, rang/material palitrasi, mimika varaqasi, proporsiyalarni tasdiqlash | **Hozirgi bosqich.** Yakuniy model tasdiqlanmaguncha rig qurilmaydi |
+| 0. Platforma | Rive + PixiJS + JS arxitekturasi, brauzer runtime, GitHub Pages | Modul skeleti mavjud; JSON timeline ulandi; brauzer smoke-testlari hali kerak |
+| 1. Personaj dizayni | Turnaround, rang/material palitrasi, mimika varaqasi, proporsiyalarni tasdiqlash | **Joriy bosqich.** Dastlabki konsept varaqasi yaratildi; model hali tasdiqlanmagan |
 | 2. Rive modeli va rig | Qatlamli vektor model, skelet/jointlar, yuz boshqaruvi, state machine va animatsiyalar | .riv hali yo‘q; rig tugallangan deb hisoblanmaydi |
-| 3. PixiJS sahnalari | 6 sahna foni, qatlamlar, kamera, muhit animatsiyasi, zarrachalar va o‘tishlar | Timeline bo‘yicha 6 sahna to‘g‘ri ishlashi kerak |
-| 4. Epizod rejissyori | JSON timeline, Rive state inputlari, pause/play/seek/restart, subtitr va audio sinxroni | Ovoz va subtitr hali ulanmagan |
+| 3. PixiJS sahnalari | 6 sahna foni, qatlamlar, kamera, muhit animatsiyasi, zarrachalar va o‘tishlar | Hozircha rangli vaqtinchalik fonlar; sahna bezaklari va muhit animatsiyasi hali kerak |
+| 4. Epizod rejissyori | JSON timeline, Rive state inputlari, pause/play/seek/restart, subtitr va audio sinxroni | JSON sahnalar va motion cue’lar ishlatilmoqda; Rive inputlari va audio hali ulanmagan |
 | 5. Ovoz | NEXBEK va hikoyachi uchun bepul TTS sinovlari, dialog/narratsiya/SFX | Ovoz ID va litsenziya shartlari qayd etilgandan keyin tanlanadi |
-| 6. Eksport va QC | 1080×1920, 30 FPS eksport yo‘li; Android Chrome va desktop tekshiruvi | Yakuniy 90–120 soniyali video ko‘rib chiqishga tayyor bo‘lishi kerak |
+| 6. Eksport va QC | 1080×1920, 30 FPS eksport yo‘li; Android Chrome va desktop tekshiruvi | Eksport pipeline’i va qurilma sinovlari hali bajarilmagan |
 
 ### Joriy ish tartibi
 
-1. A yo‘nalishi bo‘yicha NEXBEKning yagona vizual modelini ishlab chiqish.
-2. Turnaround va mimika varaqasini ko‘rib, modelni tasdiqlash.
-3. Tasdiqlangan model asosida Rive uchun qatlamlar va rig xaritasini yakunlash.
+1. Dastlabki NEXBEK konseptini ko‘rib chiqish va A1–A3 dizayn tasdig‘ini olish.
+2. Tasdiqlangan ko‘rinishni qatlamli vektor artwork sifatida qayta qurish.
+3. Rive uchun qatlamlar, pivotlar va rig xaritasini yakunlash.
 4. Rive Editor’da rig va zarur animatsiyalarni yaratish; .riv faylini repository’ga qo‘shish.
 5. Rive runtime’ni PixiJS sahnasi bilan bog‘lash va state machine inputlarini haqiqiy fayl bilan tekshirish.
-6. Birinchi epizodning olti sahnasini yakunlash.
+6. Birinchi epizodning olti sahnasini muhit, effekt va kamera harakatlari bilan boyitish.
 7. Ovoz, subtitr, musiqa va effektlarni sinxronlash.
 8. Eksport, Android Chrome sinovi va sifat nazoratidan o‘tkazish.
 
@@ -50,11 +50,11 @@ Arxitektura: [docs/production-architecture.md](docs/production-architecture.md).
 
 ~~~text
 character/       Rive modeli, rig va mimika
-engine/core/     Umumiy konfiguratsiya
+engine/core/     Umumiy runtime konfiguratsiyasi
 engine/character Rive runtime adapter
-engine/director/ Epizod timeline va boshqaruv
+engine/director/ JSON timeline va epizod boshqaruvi
 engine/renderer/ PixiJS sahna renderer
-episodes/        Epizod ma’lumotlari
+episodes/        Epizod ma’lumotlari va motion cue’lar
 assets/          Fon, audio va effektlar
 docs/            Serial Bible va ishlab chiqarish hujjatlari
 ~~~
@@ -63,9 +63,10 @@ docs/            Serial Bible va ishlab chiqarish hujjatlari
 
 - PixiJS vaqtinchalik personaj — faqat fallback; tasdiqlangan NEXBEK modeli emas.
 - Rive .riv modeli hali yaratilmagan. Rive rig va animatsiya tugallanmadi.
-- Ovozlar hali tanlanmagan; mavjud ovoz Bible bo‘yicha sinovdan o‘tkaziladi.
+- JSON motion cue’lar PixiJS fallback harakatlarini boshqaradi; Rive state-machine inputlari hali ulanmagan.
+- Ovozlar hali tanlanmagan; mavjud Voice Bible bo‘yicha sinovdan o‘tkaziladi.
 - Yakuniy video eksport pipeline’i hali qurilmagan.
-- GitHub Pages brauzer smoke-testlari bajarilmaguncha deploy to‘liq tasdiqlangan hisoblanmaydi.
+- GitHub Pages deploy muvaffaqiyati brauzer ichidagi to‘liq funksional smoke-test o‘rnini bosmaydi.
 
 ## Litsenziya va tashqi resurslar
 
