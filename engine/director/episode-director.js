@@ -21,13 +21,13 @@ export class EpisodeDirector {
     return found < 0 ? 0 : found;
   }
 
-  getMotionState(scene) {
+  getMotionCue(scene) {
     const cues = scene.motionCues || [];
     const index = cues.findIndex((cue, cueIndex) =>
       this.time >= cue.start &&
       (this.time < cue.end || cueIndex === cues.length - 1)
     );
-    return cues[index < 0 ? 0 : index]?.state || "idle";
+    return cues[index < 0 ? 0 : index] || { state: "idle", start: this.time };
   }
 
   seek(seconds) {
@@ -79,8 +79,10 @@ export class EpisodeDirector {
   update() {
     this.sceneIndex = this.getSceneIndex();
     const scene = this.scenes[this.sceneIndex];
-    const state = this.getMotionState(scene);
-    this.stage.setTime(this.time, this.sceneIndex, state);
+    const cue = this.getMotionCue(scene);
+    const state = cue.state || "idle";
+    const stateElapsed = Math.max(0, this.time - cue.start);
+    this.stage.setTime(this.time, this.sceneIndex, state, stateElapsed);
     this.character?.playState(state);
 
     this.ui.title.textContent = scene.title || scene.id;
