@@ -26,10 +26,10 @@ Arxitektura: [docs/production-architecture.md](docs/production-architecture.md).
 | Bosqich | Ishlar | Holat / chiqish mezoni |
 |---|---|---|
 | 0. Platforma | Rive + PixiJS + JS arxitekturasi, brauzer runtime, GitHub Pages | Modul skeleti va JSON timeline mavjud; brauzer smoke-testlari hali kerak |
-| 1. Personaj dizayni | Turnaround, rang/material palitrasi, mimika varaqasi, proporsiyalarni tasdiqlash | **Joriy bosqich.** Qatlamli front-view SVG va pivot xaritasi tayyor; A1–A4 tasdiqlari kutilmoqda |
-| 2. Rive modeli va rig | Qatlamli vektor model, skelet/jointlar, yuz boshqaruvi, state machine va animatsiyalar | SVG manba tayyorlandi; Rive Editor’da import, rig va animatsiya hali bajarilmagan; .riv yo‘q |
+| 1. Personaj dizayni | Turnaround, rang/material palitrasi, mimika varaqasi, proporsiyalarni tasdiqlash | Qatlamli SVG front master va import/rig xaritasi tayyor; turnaround va dizayn tasdiqlari kutilmoqda |
+| 2. Rive modeli va rig | Qatlamli vektor model, skelet/jointlar, yuz boshqaruvi, state machine va animatsiyalar | SVG import manbasi va rig/mimika spetsifikatsiyasi tayyor; Rive Editor’da rig va animatsiya hali bajarilmagan; .riv yo‘q |
 | 3. PixiJS sahnalari | 6 sahna foni, qatlamlar, kamera, muhit animatsiyasi, zarrachalar va o‘tishlar | Hozircha rangli vaqtinchalik fonlar; sahna bezaklari va muhit animatsiyasi hali kerak |
-| 4. Epizod rejissyori | JSON timeline, Rive state inputlari, pause/play/seek/restart, subtitr va audio sinxroni | JSON sahnalar va motion cue’lar ishlatilmoqda; Rive inputlari va audio hali ulanmagan |
+| 4. Epizod rejissyori | JSON timeline, Rive state inputlari, pause/play/seek/restart, subtitr va audio sinxroni | JSON sahnalar va motion cue’lar ishlatilmoqda; JS adapter trigger/boolean inputlarini nom bo‘yicha ulashga tayyor; haqiqiy Rive inputlari fayl bilan tekshirilmagan |
 | 5. Ovoz | NEXBEK va hikoyachi uchun bepul TTS sinovlari, dialog/narratsiya/SFX | Ovoz ID va litsenziya shartlari qayd etilgandan keyin tanlanadi |
 | 6. Eksport va QC | 1080×1920, 30 FPS eksport yo‘li; Android Chrome va desktop tekshiruvi | Eksport pipeline’i va qurilma sinovlari hali bajarilmagan |
 
@@ -60,7 +60,7 @@ assets/                  Background, audio and effects
 docs/                    Series Bible and production documentation
 ~~~
 
-## Texnik holat
+## 2026-12-25 texnik yangilanish\n\n- SVG import manbasidan bo‘sh glowBlue filter havolalari va noto‘g‘ri Inkscape namespace olib tashlandi.\n- PixiJS fallback robotiga blink, hayrat ifodasi, holatga mos og‘iz shakli va vaqtga bog‘liq yurish/yugurish sikli qo‘shildi. Bu Rive rig o‘rnini bosmaydi.\n- Rive adapteri yuklangan state machine inputlarini topib, mavjud bo‘lsa boolean va trigger inputlariga holatlarni uzatadi. Input nomlari Rive faylida aynan shu nomlarda yaratilishi shart.\n- Rig spetsifikatsiyasi pivotlar, yuz ifodalari, state machine inputlari va sifat mezonlari bilan kengaytirildi.\n\n## Texnik holat
 
 - PixiJS vaqtinchalik personaj — faqat fallback; tasdiqlangan NEXBEK modeli emas.
 - Qatlamli SVG front-view manba mavjud, ammo u hali tasdiqlangan turnaround emas.
