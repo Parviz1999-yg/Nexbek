@@ -1,14 +1,25 @@
 # NEXBEK Character Model
 
-This folder will hold the approved Rive source and exported runtime asset.
+This folder holds the editable character source, rig specifications and eventual Rive runtime asset.
 
-Expected delivery:
+## Current source draft
+
+- [Layered front master SVG](source/nexbek-front-master.svg) — 900×1000, front-facing neutral construction with named body, head, face, arm and leg groups.
+- [Rig preparation map](source/nexbek-rig-prep-map.md) — layer inventory, proposed hierarchy, pivot coordinates, import procedure and acceptance checklist.
+- [Rive rig contract](../rig/nexbek-rig-spec.md) — target artboard, state machine and animation requirements.
+
+## Expected final delivery
+
 - nexbek.riv — runtime asset consumed by the browser application.
-- editable Rive source/project file — retained for future rig and animation changes.
-- turnaround reference — front, side and back views.
-- expression sheet — neutral, curious, surprised, happy, worried and speaking.
-- asset notes — version, artboard, state machine, inputs and export date.
+- Editable Rive source/project file — retained for future rig and animation changes.
+- Approved turnaround — front, 3/4, side and back views.
+- Expression set — neutral, curious, surprised, happy, confused, worried, determined and laughing.
+- Asset notes — version, artboard, state machine, input names/types and export date.
 
-**Current status:** no approved .riv asset has been authored or uploaded yet. The temporary PixiJS character is only a runtime fallback and must not be treated as the final character design.
+## Current status
 
-Design continuity is governed by the NEXBEK Serial Bible and the rig contract in ../rig/nexbek-rig-spec.md.
+**A layered front-view SVG draft exists. The canonical character is not yet approved.** It is a construction source for review and Rive import preparation, not a finished rig and not a .riv runtime asset.
+
+The current draft does not yet include the complete turnaround, separate eyelid library, mouth-shape library, Rive bones/constraints, foot locking, inverse kinematics or authored state machine. These must be completed and tested in Rive Editor before the runtime adapter can use it.
+
+Design continuity is governed by the NEXBEK Serial Bible, character design brief, and rig contract.
