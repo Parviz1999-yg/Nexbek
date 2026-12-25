@@ -60,6 +60,12 @@ assets/                  Background, audio and effects
 docs/                    Series Bible and production documentation
 ~~~
 
+## 2026-12-25 dizayn tadqiqoti yangilanishi
+
+- `character/model/source/nexbek-expression-sheet.svg` qo‘shildi: 6 ta yuz ifodasi — neytral, qiziquvchan, hayratlangan, xursand, xavotirli va kulimsirash.
+- `character/model/source/nexbek-turnaround-study.svg` qo‘shildi: old, 3/4, yon va orqa ko‘rinishlarning dastlabki eskizi.
+- Yon/orqa ko‘rinishlar hamda mimika varaqasi dizayn taklifi; hali yakuniy model yoki tasdiqlangan geometriya emas.
+
 ## 2026-12-25 texnik yangilanish\n\n- SVG import manbasidan bo‘sh glowBlue filter havolalari va noto‘g‘ri Inkscape namespace olib tashlandi.\n- PixiJS fallback robotiga blink, hayrat ifodasi, holatga mos og‘iz shakli va vaqtga bog‘liq yurish/yugurish sikli qo‘shildi. Bu Rive rig o‘rnini bosmaydi.\n- Rive adapteri yuklangan state machine inputlarini topib, mavjud bo‘lsa boolean va trigger inputlariga holatlarni uzatadi. Input nomlari Rive faylida aynan shu nomlarda yaratilishi shart.\n- Rig spetsifikatsiyasi pivotlar, yuz ifodalari, state machine inputlari va sifat mezonlari bilan kengaytirildi.\n\n## Texnik holat
 
 - PixiJS vaqtinchalik personaj — faqat fallback; tasdiqlangan NEXBEK modeli emas.
