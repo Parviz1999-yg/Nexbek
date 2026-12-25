@@ -2,11 +2,11 @@ import { Application, Container, Graphics } from "https://cdn.jsdelivr.net/npm/p
 import { ENGINE_CONFIG, COLORS } from "../core/config.js";
 
 const makePart = (x, y, w, h, radius = 16) => {
-  const g = new Graphics();
-  g.roundRect(-w / 2, 0, w, h, radius).fill(COLORS.silver)
+  const part = new Graphics();
+  part.roundRect(-w / 2, 0, w, h, radius).fill(COLORS.silver)
     .stroke({ color: COLORS.ink, width: 6 });
-  g.position.set(x, y);
-  return g;
+  part.position.set(x, y);
+  return part;
 };
 
 function createFallbackRobot() {
@@ -16,21 +16,17 @@ function createFallbackRobot() {
   shadow.y = 210;
   root.addChild(shadow);
 
-  const legs = new Container();
   const leftLeg = makePart(-40, 105, 22, 92);
   const rightLeg = makePart(40, 105, 22, 92);
   leftLeg.pivot.set(0, 8);
   rightLeg.pivot.set(0, 8);
-  legs.addChild(leftLeg, rightLeg);
-  root.addChild(legs);
+  root.addChild(leftLeg, rightLeg);
 
-  const arms = new Container();
   const leftArm = makePart(-78, 5, 22, 82);
   const rightArm = makePart(78, 5, 22, 82);
   leftArm.pivot.set(0, 8);
   rightArm.pivot.set(0, 8);
-  arms.addChild(leftArm, rightArm);
-  root.addChild(arms);
+  root.addChild(leftArm, rightArm);
 
   const torso = new Graphics().roundRect(-82, -5, 164, 145, 44)
     .fill(COLORS.silver).stroke({ color: COLORS.ink, width: 7 });
@@ -66,6 +62,8 @@ export class PixiStage {
     this.background = null;
     this.time = 0;
     this.sceneIndex = 0;
+    this.motionState = "idle";
+    this.stateElapsed = 0;
   }
 
   async init() {
@@ -90,9 +88,11 @@ export class PixiStage {
     return this;
   }
 
-  setTime(seconds, sceneIndex) {
+  setTime(seconds, sceneIndex, motionState = "idle", stateElapsed = 0) {
     this.time = seconds;
     this.sceneIndex = sceneIndex;
+    this.motionState = motionState;
+    this.stateElapsed = stateElapsed;
   }
 
   renderFrame() {
@@ -107,29 +107,47 @@ export class PixiStage {
     this.background.clear().rect(0, 0, 720, 1280).fill(top);
     this.background.rect(0, 760, 720, 520).fill(bottom);
 
-    const p = Math.sin(t * 2.2);
-    const state = t < 15 ? "idle" : t < 22 ? "wake" : t < 35 ? "wonder" :
-      t < 85 ? "walk" : t < 88 ? "run" : t < 92 ? "fall" :
-      t < 96 ? "recover" : t < 100 ? "wonder" : "cheer";
+    const state = this.motionState;
+    const elapsed = this.stateElapsed;
+    const cycle = Math.sin(t * (state === "run" ? 15 : 8));
+    let stride = 0;
+    let bounce = Math.sin(t * 2.2) * 3;
+    let arm = 0;
+    let tilt = 0;
 
-    let stride = 0, bounce = p * 3, arm = 0, tilt = 0;
-    if (state === "walk") {
-      stride = Math.sin(t * 8) * 0.48;
-      bounce = Math.abs(Math.sin(t * 8)) * 8;
+    if (state === "wake") {
+      const progress = Math.min(1, elapsed / 7);
+      bounce = 12 * (1 - progress);
+      tilt = -0.08 * (1 - progress);
+      arm = -0.18 * progress;
+    } else if (state === "walk") {
+      stride = cycle * 0.48;
+      bounce = Math.abs(cycle) * 8;
       arm = stride * 0.8;
     } else if (state === "run") {
-      stride = Math.sin(t * 15) * 0.85;
-      bounce = 8 + Math.abs(Math.sin(t * 15)) * 13;
+      stride = cycle * 0.85;
+      bounce = 8 + Math.abs(cycle) * 13;
       arm = stride * 1.4;
       tilt = 0.08;
+    } else if (state === "stumble") {
+      const recovery = Math.sin(elapsed * 5);
+      stride = -0.35 + recovery * 0.22;
+      arm = recovery * 0.9;
+      tilt = 0.18 + recovery * 0.12;
+      bounce = 7;
     } else if (state === "wonder") {
       tilt = Math.sin(t * 2) * 0.08;
       arm = -0.25;
     } else if (state === "fall") {
-      tilt = Math.min(1.2, Math.max(0, (t - 90) / 2 * 1.2));
-      bounce = 20;
+      const progress = Math.min(1, elapsed / 2);
+      tilt = progress * 1.2;
+      bounce = 20 * progress;
+      arm = 0.8 * progress;
     } else if (state === "recover") {
-      tilt = 1.2 * (1 - Math.min(1, (t - 92) / 4));
+      const progress = Math.min(1, elapsed / 4);
+      tilt = 1.2 * (1 - progress);
+      bounce = 18 * (1 - progress);
+      arm = -0.4 * (1 - progress);
     } else if (state === "cheer") {
       bounce = Math.abs(Math.sin(t * 6)) * 18;
       arm = 1.1;
@@ -142,8 +160,10 @@ export class PixiStage {
     parts.rightArm.rotation = arm + (state === "cheer" ? 1.1 : 0);
     parts.leftLeg.rotation = stride;
     parts.rightLeg.rotation = -stride;
-    parts.head.rotation = state === "wonder" ? Math.sin(t * 2.1) * 0.12 : 0;
-    parts.shadow.scale.x = state === "run" ? 0.78 : 1;
+    parts.head.rotation = state === "wonder"
+      ? Math.sin(t * 2.1) * 0.12
+      : state === "stumble" ? -0.1 : 0;
+    parts.shadow.scale.x = state === "run" ? 0.78 : state === "fall" ? 0.7 : 1;
 
     if (t < 35) this.character.x = 360;
     else if (t < 50) this.character.x = 360 + ((t - 35) / 15) * 100;
