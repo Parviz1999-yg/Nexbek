@@ -1,93 +1,54 @@
-# NEXBEK Rive Rig Specification
+# NEXBEK — Rive Rig and Expression Build Sheet
 
-**Status:** Initial production contract; not yet authored in Rive Editor.
+**Status:** Source preparation updated; Rive Editor rig and .riv export are still pending.
 
-## Identity lock
+## Fixed identity
+Silver smooth metallic body; rounded oversized head; dark face panel; large luminous blue eyes; illuminated NEX chest mark. Keep silhouette, eye spacing, head/body ratio, chest mark and material palette constant.
 
-The rig must preserve the Serial Bible design:
-- Smooth silver metallic body.
-- Rounded head slightly larger than the torso.
-- Large expressive blue illuminated eyes.
-- Illuminated NEX chest emblem.
-- Compact rounded mechanical arms and legs.
-- Head, eye design, body proportions, metal finish and chest emblem must remain consistent between episodes.
+## Import source
+- Master: character/model/source/nexbek-front-master.svg
+- Canvas: 900×1000; viewBox 0 0 900 1000.
+- Root: NEXBEK_ROOT; pelvis/root pivot: approximately (450,700).
+- Body groups: TORSO, NECK, HEAD, ARM_LEFT, ARM_RIGHT, LEG_LEFT, LEG_RIGHT.
+- Facial groups: EYE_LEFT, EYE_RIGHT, MOUTH, BROW_LEFT, BROW_RIGHT.
+- Import as editable vector shapes. Preserve group names. Do not flatten the whole SVG into one image.
 
-## Artboard and state machine
+## Rig hierarchy and pivots
+- Root/pelvis: (450,700), global translation and body lean.
+- Torso: (450,520), secondary rotation and squash/stretch.
+- Neck/head: (450,455)/(450,330); head follow-through.
+- Shoulder pivots: left (326,488), right (574,488).
+- Elbow pivots: local (-28,87)/(28,87) within arm groups.
+- Hip pivots: left (382,690), right (518,690).
+- Knee pivots: local (0,100) within each leg.
+- Ankle/foot pivots: local (0,216) within each leg.
+- Use constraints/IK for foot placement; do not animate the full leg as one rigid piece.
 
-- Artboard: NEXBEK
-- State machine: NEXBEK
-- Canvas composition: portrait 9:16
-- Character root pivot: pelvis/center of mass
-- Neutral pose: upright, feet parallel, arms relaxed, head facing camera
+## Facial expression shapes
+Create named alternatives, not destructive edits:
+- Eyes: EYE_OPEN, EYE_HALF, EYE_CLOSED, EYE_SURPRISED.
+- Mouth: MOUTH_NEUTRAL, MOUTH_SMILE, MOUTH_OPEN, MOUTH_TALK_A, MOUTH_TALK_O.
+- Brows: BROW_NEUTRAL, BROW_RAISED, BROW_WORRIED.
+- Expression blends: idle, curious, surprised, happy, worried, speaking.
+- Blink: short close-open cycle; stagger occasional blinks; never hold a blink.
 
-These names are integration targets. Confirm them in the Rive Editor before connecting runtime inputs.
-
-## Proposed hierarchy
-
-~~~text
-NEXBEK_ROOT
-├── BODY
-│   ├── TORSO
-│   │   ├── CHEST_PANEL
-│   │   └── NEX_EMBLEM
-│   ├── NECK
-│   ├── HEAD
-│   │   ├── HEAD_SHELL
-│   │   ├── FACE_PANEL
-│   │   ├── EYE_LEFT
-│   │   ├── EYE_RIGHT
-│   │   └── MOUTH
-│   ├── ARM_LEFT
-│   │   ├── SHOULDER_LEFT
-│   │   ├── ELBOW_LEFT
-│   │   └── HAND_LEFT
-│   ├── ARM_RIGHT
-│   │   ├── SHOULDER_RIGHT
-│   │   ├── ELBOW_RIGHT
-│   │   └── HAND_RIGHT
-│   ├── LEG_LEFT
-│   │   ├── HIP_LEFT
-│   │   ├── KNEE_LEFT
-│   │   └── FOOT_LEFT
-│   └── LEG_RIGHT
-│       ├── HIP_RIGHT
-│       ├── KNEE_RIGHT
-│       └── FOOT_RIGHT
-└── FACE_EFFECTS
-    ├── EYE_GLOW
-    └── BLINK
-~~~
-
-## State-machine contract
-
-| State | Purpose | Visual requirement |
-|---|---|---|
-| idle | Neutral rest | Subtle breathing/bob, occasional blink |
-| wake | First activation | Eyes power on, head and torso lift |
-| wonder | Curiosity | Head tilt, eye focus, slight arm movement |
-| walk | Normal walking | Alternating gait, planted feet, counter-swinging arms |
-| run | Running | Faster gait, stronger body lean, controlled bounce |
-| stumble | Losing balance | Uneven step, arms react, torso counter-rotates |
-| fall | Falling | Controlled body tilt and safe landing pose |
-| recover | Getting up | Weight shift, push-up, return to neutral |
-| cheer | Positive reaction | Both arms rise, small celebratory bounce |
-| talk | Dialogue | Subtle mouth movement and attentive head/eye motion |
-
-## Animation quality gates
-
-1. Feet must not slide during planted portions of walk/run.
-2. Knees and elbows must bend naturally; no limb detachment or joint popping.
-3. Body mass and head inertia must be visible in starts, stops, turns and falls.
-4. Use anticipation, follow-through, squash/stretch sparingly and consistently.
-5. Blend between states; do not snap between unrelated poses.
-6. Eye and mouth expressions must remain readable at phone-screen size.
-7. Chest emblem, head silhouette and body proportions must not deform between states.
-
-## Runtime inputs to define in Rive
-
-Initial proposed inputs:
+## State machine
+Artboard and machine names: NEXBEK / NEXBEK.
+States: idle, wake, wonder, walk, run, stumble, fall, recover, cheer, talk.
+Inputs to create exactly:
 - Triggers: wake, stumble, fall, recover, cheer.
-- Boolean: isMoving, isRunning, isTalking.
-- Number: movementSpeed, lookDirection, emotion.
+- Booleans: isMoving, isRunning, isTalking.
+- Numbers: movementSpeed, lookDirection, emotion.
+The JavaScript adapter now binds boolean and trigger inputs by these names. Number inputs are reserved for the next integration pass.
 
-Exact input types and names must be verified against the authored Rive file before JavaScript binding.
+## Motion quality gates
+1. Walk/run must use foot IK or pinned foot contacts; no skating.
+2. Knees and elbows bend with no joint pops.
+3. Starts/stops show anticipation and follow-through.
+4. Fall has a readable center-of-mass arc and controlled landing; recovery shifts weight before standing.
+5. State transitions blend; no abrupt pose snaps.
+6. Expressions remain readable at 9:16 phone preview size.
+7. Test at 30 FPS on desktop and Android Chrome.
+
+## Manual editor boundary
+Rive Editor import, bone placement, constraints, state machine creation and .riv export require the graphical Rive Editor. The repository contains prepared source and exact build contract, but no claim is made that the Rive rig is authored.
