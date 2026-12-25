@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000">
+<defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#e8f0f7"/><stop offset=".58" stop-color="#9eafc0"/><stop offset=".82" stop-color="#f7fbff"/><stop offset="1" stop-color="#8a9caf"/>
+    </linearGradient>
+    <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#aebdcb"/><stop offset=".5" stop-color="#65788e"/><stop offset="1" stop-color="#dce6ef"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#243b5b"/><stop offset="1" stop-color="#101d36"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#baf7ff"/><stop offset=".35" stop-color="#42d9ff"/><stop offset="1" stop-color="#087dc7"/>
+    </linearGradient>
+    <linearGradient id="chest" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fdff"/><stop offset="1" stop-color="#9aafc4"/>
+    </linearGradient>
+  </defs>
+<g id="LEG_LEFT" transform="translate(382 690)">
+      <g id="LEG_LEFT_UPPER">
+        <path d="M-5 0 Q-35 35 -29 100 L29 100 Q35 35 5 0Z" fill="url(#metal)" stroke="#53677e" stroke-width="8"/>
+        <path d="M-14 18 Q-22 48 -18 82" fill="none" stroke="#fff" stroke-width="8" opacity=".65" stroke-linecap="round"/>
+      </g>
+      <g id="LEG_LEFT_KNEE" transform="translate(0 100)">
+        <circle r="29" fill="url(#metalDark)" stroke="#52677f" stroke-width="7"/>
+        <circle r="11" fill="#dce8f2" stroke="#8294a8" stroke-width="4"/>
+      </g>
+      <g id="LEG_LEFT_LOWER" transform="translate(0 100)">
+        <path d="M-25 0 Q-33 52 -24 119 L24 119 Q33 52 25 0Z" fill="url(#metal)" stroke="#53677e" stroke-width="8"/>
+        <path d="M-11 20 Q-17 60 -12 98" fill="none" stroke="#fff" stroke-width="7" opacity=".6" stroke-linecap="round"/>
+      </g>
+      <g id="FOOT_LEFT" transform="translate(0 216)">
+        <path d="M-24 0 Q-48 8 -54 39 Q-54 57 -35 62 L39 62 Q58 58 53 38 Q46 10 24 0Z" fill="url(#metalDark)" stroke="#53677e" stroke-width="8"/>
+        <path d="M-31 37 Q0 47 32 37" fill="none" stroke="#f8fcff" stroke-width="6" opacity=".65" stroke-linecap="round"/>
+      </g>
+    </g>
+</svg>
