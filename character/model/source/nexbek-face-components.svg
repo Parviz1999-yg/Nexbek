@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1120" viewBox="0 0 1500 1120" role="img" aria-labelledby="title desc">
+  <title id="title">NEXBEK — facial component library</title>
+  <desc id="desc">Reusable editable eye, eyelid, mouth and brow shapes for preparing the NEXBEK face rig in Rive.</desc>
+  <defs>
+    <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#203a5b"/><stop offset="1" stop-color="#0c1a31"/></linearGradient>
+    <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#c7fbff"/><stop offset=".4" stop-color="#43dfff"/><stop offset="1" stop-color="#087dc7"/></linearGradient>
+    <linearGradient id="silver" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#c5d2df"/><stop offset="1" stop-color="#879caf"/></linearGradient>
+    <g id="eye-open">
+      <ellipse rx="29" ry="39" fill="#081e39" stroke="#7097b8" stroke-width="5"/>
+      <ellipse rx="20" ry="30" fill="url(#iris)"/>
+      <ellipse cx="-6" cy="-13" rx="6" ry="9" fill="#fff"/>
+    </g>
+    <g id="eye-half">
+      <ellipse rx="29" ry="39" fill="#081e39" stroke="#7097b8" stroke-width="5"/>
+      <ellipse rx="20" ry="30" fill="url(#iris)"/>
+      <path d="M-33-7Q0-22 33-7L31 5Q0 17-31 5Z" fill="url(#screen)"/>
+      <path d="M-31-7Q0-22 31-7" fill="none" stroke="#b7c8d8" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="eye-closed">
+      <path d="M-31 1Q0 21 31 1" fill="none" stroke="#77dfff" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-26 8Q0 25 26 8" fill="none" stroke="#d4faff" stroke-width="3" opacity=".8"/>
+    </g>
+    <g id="mouth-neutral"><path d="M-22 0H22" fill="none" stroke="#72e2ff" stroke-width="7" stroke-linecap="round"/></g>
+    <g id="mouth-smile"><path d="M-25-3Q0 22 25-3" fill="none" stroke="#72e2ff" stroke-width="7" stroke-linecap="round"/></g>
+    <g id="mouth-open"><path d="M-15-4Q0-13 15-4Q19 15 0 20Q-19 15-15-4Z" fill="#06172d" stroke="#72e2ff" stroke-width="6"/></g>
+    <g id="mouth-a"><path d="M-18-5Q0-15 18-5Q22 18 0 23Q-22 18-18-5Z" fill="#06172d" stroke="#72e2ff" stroke-width="6"/><path d="M-10 11Q0 17 10 11" fill="none" stroke="#b7f5ff" stroke-width="3"/></g>
+    <g id="mouth-o"><ellipse rx="13" ry="19" fill="#06172d" stroke="#72e2ff" stroke-width="6"/></g>
+  </defs>
+  <rect width="1500" height="1120" rx="34" fill="#f2f7fb"/>
+  <text x="70" y="76" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#193653">NEXBEK — FACIAL COMPONENT LIBRARY</text>
+  <text x="70" y="116" font-family="Arial,sans-serif" font-size="19" fill="#56718b">Reusable source shapes • design exploration • not yet a Rive rig</text>
+  <g font-family="Arial,sans-serif" fill="#24435f" font-size="22" font-weight="700">
+    <text x="80" y="185">EYES / EYELIDS</text><text x="80" y="535">MOUTH SHAPES</text><text x="80" y="835">BROW POSES</text>
+  </g>
+  <g transform="translate(250 300)">
+    <use href="#eye-open" x="0"/><use href="#eye-open" x="80"/>
+    <text x="40" y="82" text-anchor="middle" font-family="Arial" font-size="17" fill="#49657f">EYE_OPEN</text>
+  </g>
+  <g transform="translate(550 300)">
+    <use href="#eye-half" x="0"/><use href="#eye-half" x="80"/>
+    <text x="40" y="82" text-anchor="middle" font-family="Arial" font-size="17" fill="#49657f">EYE_HALF</text>
+  </g>
+  <g transform="translate(850 300)">
+    <use href="#eye-closed" x="0"/><use href="#eye-closed" x="80"/>
+    <text x="40" y="82" text-anchor="middle" font-family="Arial" font-size="17" fill="#49657f">EYE_CLOSED</text>
+  </g>
+  <g transform="translate(180 650)" stroke="none">
+    <use href="#mouth-neutral"/><text x="0" y="58" text-anchor="middle" font-family="Arial" font-size="17" fill="#49657f">MOUTH_NEUTRAL</text>
+  </g>
+  <g transform="translate(440 650)">
+    <use href="#mouth-smile"/><text x="0" y="58" text-anchor="middle" font-family="Arial" font-size="17" fill="#49657f">MOUTH_SMILE</text>
+  </g>
+  <g transform="translate(700 650)">
+    <use href="#mouth-open"/><text x="0" y="58" text-anchor="middle" font-family="Arial" font-size="17" fill="#49657f">MOUTH_OPEN</text>
+  </g>
+  <g transform="translate(960 650)">
+    <use href="#mouth-a"/><text x="0" y="58" text-anchor="middle" font-family="Arial" font-size="17" fill="#49657f">MOUTH_TALK_A</text>
+  </g>
+  <g transform="translate(1220 650)">
+    <use href="#mouth-o"/><text x="0" y="58" text-anchor="middle" font-family="Arial" font-size="17" fill="#49657f">MOUTH_TALK_O</text>
+  </g>
+  <g fill="none" stroke="#54cfee" stroke-width="8" stroke-linecap="round">
+    <path d="M150 930Q205 885 260 930"/><path d="M390 930Q445 875 500 930"/><path d="M630 930Q685 945 740 930"/>
+    <path d="M870 930Q925 985 980 930"/><path d="M1110 930Q1165 875 1220 930"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="17" fill="#49657f" text-anchor="middle">
+    <text x="205" y="985">BROW_NEUTRAL</text><text x="445" y="985">BROW_RAISED</text><text x="685" y="985">BROW_SOFT</text><text x="925" y="985">BROW_WORRIED</text><text x="1165" y="985">BROW_ASYMMETRIC</text>
+  </g>
+  <text x="70" y="1065" font-family="Arial,sans-serif" font-size="16" fill="#6c8196">Rive import note: rebuild each named shape as editable vector geometry; use mutually exclusive states or blend/morph keys. This SVG is a visual source sheet.</text>
+</svg>
