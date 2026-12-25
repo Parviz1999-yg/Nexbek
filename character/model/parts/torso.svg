@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000">
+<defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#e8f0f7"/><stop offset=".58" stop-color="#9eafc0"/><stop offset=".82" stop-color="#f7fbff"/><stop offset="1" stop-color="#8a9caf"/>
+    </linearGradient>
+    <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#aebdcb"/><stop offset=".5" stop-color="#65788e"/><stop offset="1" stop-color="#dce6ef"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#243b5b"/><stop offset="1" stop-color="#101d36"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#baf7ff"/><stop offset=".35" stop-color="#42d9ff"/><stop offset="1" stop-color="#087dc7"/>
+    </linearGradient>
+    <linearGradient id="chest" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fdff"/><stop offset="1" stop-color="#9aafc4"/>
+    </linearGradient>
+  </defs>
+<g id="TORSO" transform="translate(450 520)">
+      <path d="M-108 -15 Q-130 3 -126 72 L-111 176 Q-105 205 -70 211 L70 211 Q105 205 111 176 L126 72 Q130 3 108 -15 Q60 -48 0 -48 Q-60 -48 -108 -15Z" fill="url(#metal)" stroke="#53677e" stroke-width="10"/>
+      <path d="M-88 8 Q-99 28 -93 91" fill="none" stroke="#fff" stroke-width="12" opacity=".7" stroke-linecap="round"/>
+      <g id="CHEST_PANEL">
+        <path d="M-79 43 Q-79 26 -60 26 L60 26 Q79 26 79 43 L71 139 Q69 157 51 157 L-51 157 Q-69 157 -71 139Z" fill="url(#chest)" stroke="#60758d" stroke-width="7"/>
+        <path d="M-56 47 Q0 34 56 47" fill="none" stroke="#fff" stroke-width="7" opacity=".75" stroke-linecap="round"/>
+      </g>
+      <g id="NEX_EMBLEM" transform="translate(0 92)">
+        <rect x="-51" y="-27" width="102" height="54" rx="16" fill="#173b68" stroke="#b9f4ff" stroke-width="4"/>
+        <path d="M-34 15 V-15 L-8 15 V-15 M3 15 V-15 H33" fill="none" stroke="url(#blue)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+</svg>
