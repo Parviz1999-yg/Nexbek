@@ -66,8 +66,8 @@ button.go{background:#18a7c9;color:#08213a}
 </main>
 <script type="module">
 import { PixiStage } from "./engine/renderer/pixi-stage.js?v=scene002";
-import { RiveCharacter } from "./engine/character/rive-character.js?v=scene002";
-import { EpisodeDirector } from "./engine/director/episode-director.js?v=scene002";
+import { RiveCharacter } from "./engine/character/rive-character.js?v=scene003";
+import { EpisodeDirector } from "./engine/director/episode-director.js?v=scene003";
 
 const $ = (id) => document.getElementById(id);
 const stage = new PixiStage($("stage"));
@@ -107,7 +107,7 @@ try {
   director.update();
   $("engineStatus").textContent = loaded
     ? "Rive personaj modeli yuklandi."
-    : "Rive modeli yuklanmadi. Xavfsiz PixiJS zaxira modeli ko‘rsatildi; brauzer konsolidagi xatoni tekshiring.";
+    : "Rive modeli yuklanmadi. Brauzer konsolidagi Rive xatosi tekshirilishi kerak.";
   ui.status.textContent = "1-sahna jonli ijroda";
   director.play();
 } catch (error) {
