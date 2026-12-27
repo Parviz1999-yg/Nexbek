@@ -271,7 +271,8 @@ export class PixiStage {
     const world = this.digitalWorld;
     this.background.clear().rect(0, 0, 720, 1280).fill(0x101a36);
     world.root.visible = true;
-    world.root.y = Math.sin(t * 0.42) * 2.5;\n    world.energyCore.rotation = Math.sin(t * 0.32) * 0.035;
+    world.root.y = Math.sin(t * 0.42) * 2.5;
+    world.energyCore.rotation = Math.sin(t * 0.32) * 0.035;
     world.energyCore.scale.set(1 + Math.sin(t * 1.4) * 0.018);
     world.platform.scale.x = 1 + Math.sin(t * 2.1) * 0.025;
 
