@@ -31,11 +31,11 @@ export class RiveCharacter {
 
       let settled = false;
 
-      const fail = (stage, error) => {
+      const fail = (error) => {
         if (settled) return;
         settled = true;
         this.status = "asset-load-error";
-        console.error("NEXBEK: Rive yuklash xatosi (" + stage + ").", {
+        console.error("NEXBEK: Rive yuklash xatosi.", {
           asset: ENGINE_CONFIG.riveAsset,
           requestedArtboard: ENGINE_CONFIG.artboard,
           requestedStateMachine: ENGINE_CONFIG.stateMachine,
@@ -50,43 +50,40 @@ export class RiveCharacter {
           this.instance.resizeDrawingSurfaceToCanvas();
 
           const contents = this.instance.contents;
+          const artboard = (contents?.artboards || []).find(
+            (item) => item.name === ENGINE_CONFIG.artboard
+          );
+
+          this.activeStateMachine = ENGINE_CONFIG.stateMachine;
           console.info("NEXBEK: Rive fayli yuklandi.", {
             activeArtboard: this.instance.activeArtboard,
-            artboards: (contents?.artboards || []).map((artboard) => ({
-              name: artboard.name,
-              animations: artboard.animations || [],
-              stateMachines: (artboard.stateMachines || []).map((machine) => ({
-                name: machine.name,
-                inputs: machine.inputs || []
-              }))
-            }))
+            requestedStateMachine: ENGINE_CONFIG.stateMachine,
+            availableStateMachines: (artboard?.stateMachines || []).map(
+              (machine) => machine.name
+            ),
+            activeStateMachine: this.activeStateMachine,
+            artboards: (contents?.artboards || []).map((item) => item.name)
           });
-
-          const machineNames = (this.instance.stateMachineNames || []);
-          this.activeStateMachine = machineNames.includes(ENGINE_CONFIG.stateMachine)
-            ? ENGINE_CONFIG.stateMachine
-            : "";
-
-          if (this.activeStateMachine) {
-            this.inputs = this.instance.stateMachineInputs?.(this.activeStateMachine) || [];
-            this.inputMap = new Map(this.inputs.map((input) => [input.name, input]));
-            console.info("NEXBEK: State Machine inputlari:", this.inputs.map((input) => ({
-              name: input.name,
-              type: input.type
-            })));
-          } else {
-            console.warn("NEXBEK: Tanlangan Artboardda so‘ralgan State Machine topilmadi.", {
-              requested: ENGINE_CONFIG.stateMachine,
-              available: machineNames
-            });
-          }
 
           const viewModel = this.instance.viewModelInstance;
           if (viewModel) {
+            const properties = viewModel.properties || [];
+            console.info("NEXBEK: View Model tekshiruvi:", {
+              viewModelName: viewModel.viewModelName || null,
+              properties: properties.map((property) => ({
+                name: property.name,
+                type: property.type
+              }))
+            });
+
             try {
               this.blinkTrigger = viewModel.trigger("blink");
-              if (this.blinkTrigger) this.startBlinkLoop();
-              else console.warn('NEXBEK: View Model ichida "blink" Trigger topilmadi.');
+              if (this.blinkTrigger) {
+                this.startBlinkLoop();
+                console.info('NEXBEK: "blink" Trigger ulandi.');
+              } else {
+                console.warn('NEXBEK: View Model ichida "blink" Trigger topilmadi.');
+              }
             } catch (error) {
               console.warn('NEXBEK: "blink" Trigger ulanmadi:', error);
             }
@@ -94,6 +91,7 @@ export class RiveCharacter {
             console.warn("NEXBEK: View Model Instance topilmadi; blink avtomatik ishlamaydi.");
           }
 
+          this.canvas.style.backgroundColor = "transparent";
           this.canvas.hidden = false;
           if (this.fallbackCharacter) this.fallbackCharacter.visible = false;
           this.status = "loaded";
@@ -102,64 +100,30 @@ export class RiveCharacter {
           settled = true;
           resolve(true);
         } catch (error) {
-          fail("finalize", error);
+          fail(error);
         }
       };
 
-      // Avval Artboard nomini bermasdan faylni ochamiz. Shu yo‘l bilan
-      // runtime fayldagi haqiqiy Artboard/State Machine nomlarini qaytaradi.
-      const probe = new window.rive.Rive({
+      // Artboard va State Machine nomlari tekshirildi. Endi alohida probe
+      // yaratmasdan to‘g‘ridan-to‘g‘ri kerakli State Machine ishga tushiriladi.
+      this.canvas.style.backgroundColor = "transparent";
+      this.instance = new window.rive.Rive({
         src: ENGINE_CONFIG.riveAsset,
         canvas: this.canvas,
-        autoplay: false,
+        autoplay: true,
         autoBind: true,
-        onLoad: () => {
-          if (settled) return;
-          const artboards = this.instance?.contents?.artboards || [];
-          const requestedArtboard = artboards.find(
-            (item) => item.name === ENGINE_CONFIG.artboard
-          );
-          const selectedArtboard = requestedArtboard || artboards[0];
-
-          if (!selectedArtboard) {
-            fail("inspection", new Error("Faylda Artboard topilmadi."));
-            return;
-          }
-
-          const machines = selectedArtboard.stateMachines || [];
-          const requestedMachine = machines.find(
-            (item) => item.name === ENGINE_CONFIG.stateMachine
-          );
-          console.info("NEXBEK: Artboard tekshiruvi:", {
-            requestedArtboard: ENGINE_CONFIG.artboard,
-            selectedArtboard: selectedArtboard.name,
-            requestedStateMachine: ENGINE_CONFIG.stateMachine,
-            availableStateMachines: machines.map((item) => item.name),
-            selectedStateMachine: requestedMachine?.name || null
-          });
-
-          probe.cleanup?.();
-          this.instance = new window.rive.Rive({
-            src: ENGINE_CONFIG.riveAsset,
-            canvas: this.canvas,
-            autoplay: true,
-            autoBind: true,
-            artboard: selectedArtboard.name,
-            ...(requestedMachine ? { stateMachine: requestedMachine.name } : {}),
-            onLoad: finish,
-            onLoadError: (error) => fail("final-load", error)
-          });
-        },
-        onLoadError: (error) => fail("file-probe", error)
+        artboard: ENGINE_CONFIG.artboard,
+        stateMachine: ENGINE_CONFIG.stateMachine,
+        onLoad: finish,
+        onLoadError: fail
       });
-      this.instance = probe;
     });
   }
 
   startBlinkLoop() {
     this.stopBlinkLoop();
     const scheduleNextBlink = () => {
-      const delay = 2800 + Math.random() * 3700;
+      const delay = 3200 + Math.random() * 3300;
       this.blinkTimer = window.setTimeout(() => {
         if (this.status === "loaded" && this.blinkTrigger) {
           this.blinkTrigger.trigger();
