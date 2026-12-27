@@ -8,13 +8,13 @@ function createDigitalWorld() {
   const atmosphere = new Graphics();
   atmosphere.circle(360, 520, 390).fill({ color: 0x8b8cff, alpha: 0.18 });
   atmosphere.circle(120, 360, 190).fill({ color: 0x5ce9f2, alpha: 0.16 });
-  atmosphere.circle(620, 430, 210).fill({ color: 0xff8fcb, alpha: 0.13 });
+  atmosphere.circle(620, 430, 210).fill({ color: 0x4ca9ff, alpha: 0.12 });
   root.addChild(atmosphere);
 
   const lightColumns = new Graphics();
   for (let i = 0; i < 9; i++) {
     const x = 45 + i * 79;
-    lightColumns.rect(x, 120 + (i % 3) * 24, 3, 720 - (i % 3) * 34).fill({ color: i % 2 ? 0x91f6ff : 0xffd9ff, alpha: 0.12 });
+    lightColumns.rect(x, 120 + (i % 3) * 24, 3, 720 - (i % 3) * 34).fill({ color: i % 2 ? 0x91f6ff : 0xd9f4ff, alpha: 0.12 });
   }
   root.addChild(lightColumns);
 
@@ -34,12 +34,35 @@ function createDigitalWorld() {
 
   const energyCore = new Container();
   const outerHalo = new Graphics().circle(360, 430, 128).stroke({ color: 0x8cf7ff, width: 7, alpha: 0.56 });
-  const middleHalo = new Graphics().circle(360, 430, 98).stroke({ color: 0xf4aaff, width: 5, alpha: 0.52 });
+  const middleHalo = new Graphics().circle(360, 430, 98).stroke({ color: 0x55dfff, width: 5, alpha: 0.52 });
   const innerHalo = new Graphics().circle(360, 430, 68).stroke({ color: 0xffffff, width: 3, alpha: 0.66 });
   const coreGlow = new Graphics().circle(360, 430, 52).fill({ color: 0x69dff2, alpha: 0.2 });
   const coreSpark = new Graphics().star(360, 430, 8, 25, 11).fill({ color: 0xffffff, alpha: 0.72 });
   energyCore.addChild(outerHalo, middleHalo, innerHalo, coreGlow, coreSpark);
   root.addChild(energyCore);
+
+  const lightBeams = new Graphics();
+  lightBeams.poly([360, 20, 155, 1035, 360, 930]).fill({ color: 0x5bcfff, alpha: 0.045 });
+  lightBeams.poly([360, 20, 565, 1035, 360, 930]).fill({ color: 0x5bcfff, alpha: 0.045 });
+  root.addChildAt(lightBeams, 0);
+
+  const floorGrid = new Graphics();
+  floorGrid.moveTo(0, 930).lineTo(720, 930);
+  for (let i = 0; i <= 12; i++) {
+    const x = i * 60;
+    floorGrid.moveTo(360 + (x - 360) * 0.12, 930).lineTo(x, 1270);
+  }
+  for (let i = 0; i < 7; i++) {
+    const y = 950 + i * i * 7;
+    floorGrid.moveTo(0, y).lineTo(720, y);
+  }
+  floorGrid.stroke({ color: 0x63dfff, width: 2, alpha: 0.12 });
+  root.addChild(floorGrid);
+
+  const horizon = new Graphics();
+  horizon.ellipse(360, 930, 310, 46).stroke({ color: 0x65eaff, width: 3, alpha: 0.2 });
+  horizon.ellipse(360, 930, 250, 28).stroke({ color: 0xc7faff, width: 2, alpha: 0.14 });
+  root.addChild(horizon);
 
   const platform = new Container();
   const platformGlow = new Graphics().ellipse(360, 1095, 210, 43).fill({ color: 0x6cefff, alpha: 0.16 });
@@ -51,8 +74,8 @@ function createDigitalWorld() {
   const particles = [];
   for (let i = 0; i < 26; i++) {
     const size = 2 + (i % 4);
-    const glow = new Graphics().circle(0, 0, size * 3).fill({ color: i % 3 === 0 ? 0xffb8eb : 0x9df8ff, alpha: 0.12 });
-    const dot = new Graphics().circle(0, 0, size).fill({ color: i % 3 === 0 ? 0xffd1f2 : 0xd7ffff, alpha: 0.88 });
+    const glow = new Graphics().circle(0, 0, size * 3).fill({ color: 0x9df8ff, alpha: 0.12 });
+    const dot = new Graphics().circle(0, 0, size).fill({ color: 0xd7ffff, alpha: 0.88 });
     const particle = new Container();
     particle.addChild(glow, dot);
     particle.x = 28 + ((i * 137) % 664);
@@ -115,7 +138,7 @@ export class PixiStage {
     const world = this.digitalWorld;
     this.background.clear().rect(0, 0, 720, 1280).fill(0x101a36);
     world.root.visible = true;
-    world.energyCore.rotation = Math.sin(t * 0.32) * 0.035;
+    world.root.y = Math.sin(t * 0.42) * 2.5;\n    world.energyCore.rotation = Math.sin(t * 0.32) * 0.035;
     world.energyCore.scale.set(1 + Math.sin(t * 1.4) * 0.018);
     world.platform.scale.x = 1 + Math.sin(t * 2.1) * 0.025;
 
