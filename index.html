@@ -70,9 +70,9 @@ button.go{background:#18a7c9;color:#08213a}
 <p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. NEXBEK Rive modeli sahnaga shaffof qatlam sifatida ulanadi; fon va yorug‘lik PixiJS tomonidan chiziladi. Ovoz alohida yoziladi.</p>
 </main>
 <script type="module">
-import { PixiStage } from "./engine/renderer/pixi-stage.js?v=scene001";
-import { RiveCharacter } from "./engine/character/rive-character.js?v=scene001";
-import { EpisodeDirector } from "./engine/director/episode-director.js?v=scene001";
+import { PixiStage } from "./engine/renderer/pixi-stage.js?v=scene002";
+import { RiveCharacter } from "./engine/character/rive-character.js?v=scene002";
+import { EpisodeDirector } from "./engine/director/episode-director.js?v=scene002";
 
 const $ = (id) => document.getElementById(id);
 const stage = new PixiStage($("stage"));
@@ -83,7 +83,7 @@ const ui = {
 };
 
 try {
-  const response = await fetch("./episodes/001-birinchi-uygonish/episode.json?v=scene001");
+  const response = await fetch("./episodes/001-birinchi-uygonish/episode.json?v=scene002");
   if (!response.ok) throw new Error("Episode JSON could not be loaded: " + response.status);
   const episode = await response.json();
 
