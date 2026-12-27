@@ -54,8 +54,7 @@ export class RiveCharacter {
           );
           this.activeStateMachine = ENGINE_CONFIG.stateMachine;
           this.animationNames = this.instance.animationNames || artboard?.animations || [];
-          this.idleAnimationName = this.animationNames.find((name) => /tinch|idle|rest|breath/i.test(name)) ||
-            (this.animationNames.length === 1 ? this.animationNames[0] : "");
+          this.idleAnimationName = this.animationNames.find((name) => /tinch|idle|rest|breath/i.test(name)) || "";
           this.inputs = this.instance.stateMachineInputs?.(ENGINE_CONFIG.stateMachine) || [];
           this.inputMap = new Map(this.inputs.map((input) => [input.name, input]));
 
