@@ -33,7 +33,7 @@ button.go{background:#18a7c9;color:#08213a}
 .voice p,.status p{margin:6px 0 0;font-size:14px;line-height:1.4}
 .hint{width:min(100%,540px);margin:10px auto 18px;color:#b9c9e9;font-size:12px;line-height:1.5}
 </style>
-<script src="https://unpkg.com/@rive-app/webgl2@2.40.1"></script>
+<script src="https://unpkg.com/@rive-app/webgl2@2.61.0"></script>
 </head>
 <body>
 <main>
@@ -58,9 +58,9 @@ button.go{background:#18a7c9;color:#08213a}
 <section class="voice"><b>🎙 OVOZ YOZISH MATNI</b><p id="voiceText">Raqamli olamning sokin bag‘rida, kichik bir robot asta-sekin uyg‘ona boshladi.</p></section>
 <section class="status">
   <b>ISHCHI HOLAT</b>
-  <p id="engineStatus">PixiJS animatsiya dvigateli yuklanmoqda. Rive rig hali tayyorlanmoqda.</p>
+  <p id="engineStatus">Rive personaj modeli yuklanmoqda; xatolik bo‘lsa vaqtinchalik PixiJS modeli ko‘rsatiladi.</p>
 </section>
-<p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. Hozircha vaqtinchalik PixiJS robot modeli ishlatiladi. Yakuniy NEXBEK modeli Rive’da chizilib, skelet va mimika bilan rig qilingach shu sahnaga ulanadi. Ovoz alohida yoziladi.</p>
+<p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. NEXBEK Rive modeli asosiy personaj sifatida ulanadi; Rive yuklanmasa, vaqtinchalik PixiJS modeli ko‘rsatiladi. Ovoz alohida yoziladi.</p>
 </main>
 <script type="module">
 import { PixiStage } from "./engine/renderer/pixi-stage.js";
@@ -105,7 +105,7 @@ try {
   director.update();
   $("engineStatus").textContent = loaded
     ? "Rive personaj modeli yuklandi."
-    : "PixiJS vaqtinchalik modeli faol. Rive .riv personaj fayli hali mavjud emas.";
+    : "Rive modeli yuklanmadi. PixiJS vaqtinchalik modeli ko‘rsatilmoqda; brauzer konsolidagi xatoni tekshiring.";
   ui.status.textContent = "Tayyor";
 } catch (error) {
   console.error("NEXBEK engine init failed:", error);
