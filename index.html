@@ -7,12 +7,12 @@
 <title>NEXBEK — Professional 2D animatsiya muhiti</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101936;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:#edf3ff;color:#26345b;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:900px;margin:auto;padding:12px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px 12px}
 .logo{font-weight:1000;letter-spacing:.16em;color:#9ef1ff;font-size:20px}
-.sublogo{font-size:10px;letter-spacing:.1em;color:#b8c6eb}
-.tag{font-size:11px;color:#d8e2ff;text-align:right}
+.sublogo{font-size:10px;letter-spacing:.1em;color:#52658e}
+.tag{font-size:11px;color:#52658e;text-align:right}
 .stage{position:relative;width:min(100%,540px);margin:auto;aspect-ratio:9/16;overflow:hidden;border:4px solid #fff;border-radius:24px;background:#ffd66f;box-shadow:0 14px 40px #0007}
 .pixi-canvas,.rive-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pixi-canvas{z-index:1}.rive-canvas{z-index:2;pointer-events:none}.rive-canvas[hidden]{display:none}
@@ -31,14 +31,14 @@ button{border:2px solid #dceaff;border-radius:13px;background:#26365f;color:whit
 button.go{background:#18a7c9;color:#08213a}
 .progress{width:min(100%,540px);margin:8px auto;height:8px;border-radius:9px;background:#34466d;overflow:hidden}
 .progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#5ee7ff,#ffe36e)}
-.readout{width:min(100%,540px);margin:auto;display:flex;justify-content:space-between;font-size:12px;color:#bdcbed}
+.readout{width:min(100%,540px);margin:auto;display:flex;justify-content:space-between;font-size:12px;color:#52658e}
 .scenes{width:min(100%,540px);margin:10px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .scenes button{font-size:11px;padding:9px 4px}
 .scenes button.active{background:#fbe58c;color:#202344;border-color:#fff}
-.voice,.status{width:min(100%,540px);margin:12px auto;background:#1c2b51;border:1px solid #526795;border-radius:15px;padding:12px 14px}
+.voice,.status{width:min(100%,540px);margin:12px auto;background:#ffffff;border:1px solid #cbd8f5;border-radius:15px;padding:12px 14px;color:#26345b}
 .voice b,.status b{font-size:13px;color:#9ef1ff}
-.voice p,.status p{margin:6px 0 0;font-size:14px;line-height:1.4}
-.hint{width:min(100%,540px);margin:10px auto 18px;color:#b9c9e9;font-size:12px;line-height:1.5}
+.voice p,.status p{margin:6px 0 0;font-size:14px;line-height:1.4;color:#32446f}
+.hint{width:min(100%,540px);margin:10px auto 18px;color:#586b93;font-size:12px;line-height:1.5}
 </style>
 <script src="https://unpkg.com/@rive-app/webgl2@2.61.0"></script>
 </head>
