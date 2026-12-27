@@ -79,13 +79,14 @@ function createDigitalWorld() {
   circuit.stroke({ color: 0xa9f7ff, width: 3, alpha: 0.38 });
   root.addChild(circuit);
 
-  const portal = new Container();
-  const outerRing = new Graphics().ellipse(360, 645, 178, 260).stroke({ color: 0x8cf7ff, width: 8, alpha: 0.62 });
-  const middleRing = new Graphics().ellipse(360, 645, 151, 232).stroke({ color: 0xf4aaff, width: 5, alpha: 0.48 });
-  const innerRing = new Graphics().ellipse(360, 645, 123, 205).stroke({ color: 0xffffff, width: 3, alpha: 0.42 });
-  const portalCore = new Graphics().ellipse(360, 645, 110, 188).fill({ color: 0x69dff2, alpha: 0.09 });
-  portal.addChild(outerRing, middleRing, innerRing, portalCore);
-  root.addChild(portal);
+  const energyCore = new Container();
+  const outerHalo = new Graphics().circle(360, 430, 128).stroke({ color: 0x8cf7ff, width: 7, alpha: 0.56 });
+  const middleHalo = new Graphics().circle(360, 430, 98).stroke({ color: 0xf4aaff, width: 5, alpha: 0.52 });
+  const innerHalo = new Graphics().circle(360, 430, 68).stroke({ color: 0xffffff, width: 3, alpha: 0.66 });
+  const coreGlow = new Graphics().circle(360, 430, 52).fill({ color: 0x69dff2, alpha: 0.2 });
+  const coreSpark = new Graphics().star(360, 430, 8, 25, 11).fill({ color: 0xffffff, alpha: 0.72 });
+  energyCore.addChild(outerHalo, middleHalo, innerHalo, coreGlow, coreSpark);
+  root.addChild(energyCore);
 
   const platform = new Container();
   const platformGlow = new Graphics().ellipse(360, 1095, 210, 43).fill({ color: 0x6cefff, alpha: 0.16 });
@@ -115,7 +116,7 @@ function createDigitalWorld() {
   }
   root.addChildAt(stars, 1);
 
-  return { root, portal, platform, particles };
+  return { root, energyCore, platform, particles };
 }
 
 export class PixiStage {
@@ -162,8 +163,8 @@ export class PixiStage {
     const world = this.digitalWorld;
     this.background.clear().rect(0, 0, 720, 1280).fill(0x536bd0);
     world.root.visible = true;
-    world.portal.rotation = Math.sin(t * 0.32) * 0.035;
-    world.portal.scale.set(1 + Math.sin(t * 1.4) * 0.018);
+    world.energyCore.rotation = Math.sin(t * 0.32) * 0.035;
+    world.energyCore.scale.set(1 + Math.sin(t * 1.4) * 0.018);
     world.platform.scale.x = 1 + Math.sin(t * 2.1) * 0.025;
 
     for (const particle of world.particles) {
