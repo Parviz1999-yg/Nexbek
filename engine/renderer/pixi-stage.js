@@ -154,10 +154,69 @@ function createAwakeningWorld() {
   return { root, halo, core, floor, particles };
 }
 
+
+function createPortalWorld() {
+  const root = new Container();
+  const atmosphere = new Graphics();
+  atmosphere.rect(0, 0, 720, 1280).fill(0x071629);
+  atmosphere.circle(360, 590, 420).fill({ color: 0x12618b, alpha: 0.13 });
+  atmosphere.circle(360, 590, 280).fill({ color: 0x25b9df, alpha: 0.1 });
+  root.addChild(atmosphere);
+
+  const beams = new Graphics();
+  for (let i = 0; i < 18; i++) {
+    const angle = (Math.PI * 2 * i) / 18;
+    const x1 = 360 + Math.cos(angle) * 145;
+    const y1 = 590 + Math.sin(angle) * 190;
+    const x2 = 360 + Math.cos(angle) * 430;
+    const y2 = 590 + Math.sin(angle) * 520;
+    beams.moveTo(x1, y1).lineTo(x2, y2);
+  }
+  beams.stroke({ color: 0x61eaff, width: 3, alpha: 0.12 });
+  root.addChild(beams);
+
+  const portal = new Container();
+  const backGlow = new Graphics().ellipse(360, 590, 185, 245)
+    .fill({ color: 0x20c9f2, alpha: 0.12 });
+  const outer = new Graphics().ellipse(360, 590, 156, 218)
+    .stroke({ color: 0x5ceaff, width: 15, alpha: 0.72 });
+  const middle = new Graphics().ellipse(360, 590, 132, 192)
+    .stroke({ color: 0xc5faff, width: 6, alpha: 0.78 });
+  const inner = new Graphics().ellipse(360, 590, 108, 168)
+    .stroke({ color: 0x38c9f2, width: 9, alpha: 0.72 });
+  const core = new Graphics().ellipse(360, 590, 96, 155)
+    .fill({ color: 0x0c4165, alpha: 0.92 });
+  const innerLight = new Graphics().ellipse(360, 590, 78, 132)
+    .fill({ color: 0x42d7f4, alpha: 0.2 });
+  portal.addChild(backGlow, core, innerLight, outer, middle, inner);
+  root.addChild(portal);
+
+  const ground = new Graphics();
+  ground.ellipse(360, 1095, 245, 54).fill({ color: 0x22bfe8, alpha: 0.1 });
+  ground.ellipse(360, 1095, 188, 30).stroke({ color: 0x8df2ff, width: 4, alpha: 0.58 });
+  root.addChild(ground);
+
+  const particles = [];
+  for (let i = 0; i < 36; i++) {
+    const r = 2 + (i % 3);
+    const node = new Container();
+    node.addChild(new Graphics().circle(0, 0, r * 3).fill({ color: 0x54e4ff, alpha: 0.14 }));
+    node.addChild(new Graphics().circle(0, 0, r).fill({ color: 0xe8fdff, alpha: 0.9 }));
+    const angle = i * 2.399;
+    const radius = 175 + (i % 6) * 31;
+    node.x = 360 + Math.cos(angle) * radius;
+    node.y = 590 + Math.sin(angle) * radius * 1.25;
+    root.addChild(node);
+    particles.push({ node, angle, radius, speed: 0.16 + (i % 5) * 0.035, phase: i * 0.7 });
+  }
+
+  return { root, portal, particles, ground };
+}
+
 export class PixiStage {
   constructor(host) {
     Object.assign(this, {
-      host, app: null, character: null, characterRig: null, background: null, digitalWorld: null, awakeningWorld: null,
+      host, app: null, character: null, characterRig: null, background: null, digitalWorld: null, awakeningWorld: null, portalWorld: null,
       time: 0, sceneIndex: 0, motionState: "idle", stateElapsed: 0
     });
   }
@@ -184,6 +243,10 @@ export class PixiStage {
     this.awakeningWorld = createAwakeningWorld();
     this.awakeningWorld.root.visible = false;
     this.app.stage.addChild(this.awakeningWorld.root);
+
+    this.portalWorld = createPortalWorld();
+    this.portalWorld.root.visible = false;
+    this.app.stage.addChild(this.portalWorld.root);
 
     this.characterRig = createNexbekCharacter(this.host);
     await this.characterRig.load();
@@ -231,18 +294,44 @@ export class PixiStage {
     }
   }
 
+
+  renderPortalWorld() {
+    const t = Math.max(0, this.time - 35);
+    const world = this.portalWorld;
+    this.background.clear().rect(0, 0, 720, 1280).fill(0x071629);
+    world.root.visible = true;
+    world.root.alpha = Math.min(1, t / 1.1);
+    world.portal.rotation = Math.sin(t * 0.7) * 0.045 + t * 0.055;
+    const pulse = 1 + Math.sin(t * 2.3) * 0.025;
+    world.portal.scale.set(pulse);
+    world.ground.scale.x = 1 + Math.sin(t * 1.7) * 0.035;
+    for (const particle of world.particles) {
+      const angle = particle.angle + t * particle.speed;
+      particle.node.x = 360 + Math.cos(angle) * particle.radius;
+      particle.node.y = 590 + Math.sin(angle) * particle.radius * 1.25;
+      particle.node.alpha = 0.45 + (Math.sin(t * 2 + particle.phase) + 1) * 0.25;
+    }
+  }
+
   renderFrame() {
     if (!this.app || !this.characterRig) return;
     const t = this.time;
     if (this.sceneIndex === 0) {
       this.awakeningWorld.root.visible = false;
+      this.portalWorld.root.visible = false;
       this.renderDigitalWorld();
     } else if (this.sceneIndex === 1) {
       this.digitalWorld.root.visible = false;
+      this.portalWorld.root.visible = false;
       this.renderAwakeningWorld();
+    } else if (this.sceneIndex === 2) {
+      this.digitalWorld.root.visible = false;
+      this.awakeningWorld.root.visible = false;
+      this.renderPortalWorld();
     } else {
       this.digitalWorld.root.visible = false;
       this.awakeningWorld.root.visible = false;
+      this.portalWorld.root.visible = false;
       const palettes = [
         [0xffe27c, 0xffad64], [0xff9b75, 0xff6b83], [0xa9a1ff, 0x69c7f4],
         [0x8ce0b2, 0x52b99a], [0x9bd5ff, 0x8a9cff], [0xe0a8ff, 0x9d8cff]
