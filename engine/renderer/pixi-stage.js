@@ -221,7 +221,8 @@ export class PixiStage {
     });
   }
 
-  async init() {
+  async init(onProgress = () => {}) {
+    onProgress(24, "PixiJS dvigateli ishga tushirilmoqda");
     this.app = new Application();
     await this.app.init({
       width: ENGINE_CONFIG.width,
@@ -232,6 +233,7 @@ export class PixiStage {
       resolution: Math.min(window.devicePixelRatio || 1, 2)
     });
     this.app.canvas.className = "pixi-canvas";
+    onProgress(38, "Sahna oynasi tayyorlanmoqda");
     this.host.appendChild(this.app.canvas);
 
     this.background = new Graphics();
@@ -239,6 +241,7 @@ export class PixiStage {
 
     this.digitalWorld = createDigitalWorld();
     this.app.stage.addChild(this.digitalWorld.root);
+    onProgress(50, "Raqamli muhit tayyorlanmoqda");
 
     this.awakeningWorld = createAwakeningWorld();
     this.awakeningWorld.root.visible = false;
@@ -247,11 +250,15 @@ export class PixiStage {
     this.portalWorld = createPortalWorld();
     this.portalWorld.root.visible = false;
     this.app.stage.addChild(this.portalWorld.root);
+    onProgress(62, "Portal va sahna qatlamlari tayyorlanmoqda");
 
     this.characterRig = createNexbekCharacter(this.host);
+    onProgress(72, "NEXBEK personaji yuklanmoqda");
     await this.characterRig.load();
+    onProgress(94, "Personaj animatsiyasi tayyorlanmoqda");
 
     this.app.ticker.add(() => this.renderFrame());
+    onProgress(100, "Tayyor");
     return this;
   }
 
