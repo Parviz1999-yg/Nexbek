@@ -113,10 +113,10 @@ export class NexbekVectorCharacter {
       armSwing = 64;
     }
 
-    this.rig.root.setAttribute("transform", `translate(${this.offset} ${bob})`);
+    this.rig.root.setAttribute("transform", `translate(${this.offset} ${bob}) rotate(${bodyTilt} 450 700)`);
     this.rig.head.setAttribute("transform", `rotate(${headTilt} 450 330)`);
     const breath = state === "idle" ? 1 + Math.sin(t * 1.55) * 0.006 : 1;
-    this.rig.torso.setAttribute("transform", `translate(450 520) rotate(${bodyTilt}) scale(1 ${breath}) translate(-450 -520)`);
+    this.rig.torso.setAttribute("transform", `translate(450 520) scale(1 ${breath}) translate(-450 -520)`);
     this.rig.leftArm.setAttribute("transform", `rotate(${-armSwing} 326 488)`);
     this.rig.rightArm.setAttribute("transform", `rotate(${armSwing} 574 488)`);
     this.rig.leftLeg.setAttribute("transform", `rotate(${legSwing} 382 690)`);
