@@ -95,10 +95,69 @@ function createDigitalWorld() {
   return { root, energyCore, platform, particles };
 }
 
+function createAwakeningWorld() {
+  const root = new Container();
+
+  const atmosphere = new Graphics();
+  atmosphere.rect(0, 0, 720, 1280).fill(0x08182f);
+  atmosphere.circle(360, 610, 430).fill({ color: 0x12628c, alpha: 0.09 });
+  atmosphere.circle(360, 610, 310).fill({ color: 0x31bce8, alpha: 0.08 });
+  atmosphere.circle(360, 610, 205).fill({ color: 0x8ceeff, alpha: 0.07 });
+  root.addChild(atmosphere);
+
+  const rays = new Graphics();
+  for (let i = 0; i < 11; i++) {
+    const x = 360 + (i - 5) * 34;
+    const spread = 32 + Math.abs(i - 5) * 18;
+    rays.poly([x - 5, 0, x + 5, 0, 360 + spread, 1000, 360 - spread, 1000])
+      .fill({ color: i % 2 ? 0x5bdfff : 0xc9f8ff, alpha: 0.025 });
+  }
+  root.addChild(rays);
+
+  const halo = new Container();
+  const outer = new Graphics().ellipse(360, 630, 190, 250)
+    .stroke({ color: 0x5ce6ff, width: 5, alpha: 0.34 });
+  const middle = new Graphics().ellipse(360, 630, 145, 205)
+    .stroke({ color: 0xa7f5ff, width: 3, alpha: 0.3 });
+  const inner = new Graphics().ellipse(360, 630, 104, 160)
+    .stroke({ color: 0xffffff, width: 2, alpha: 0.25 });
+  halo.addChild(outer, middle, inner);
+  root.addChild(halo);
+
+  const core = new Graphics();
+  core.circle(360, 630, 125).fill({ color: 0x4edcff, alpha: 0.055 });
+  core.circle(360, 630, 78).fill({ color: 0xa6f7ff, alpha: 0.055 });
+  core.circle(360, 630, 26).fill({ color: 0xe8fdff, alpha: 0.11 });
+  root.addChild(core);
+
+  const floor = new Container();
+  floor.addChild(new Graphics().ellipse(360, 1095, 240, 52)
+    .fill({ color: 0x38c9ed, alpha: 0.09 }));
+  floor.addChild(new Graphics().ellipse(360, 1095, 185, 29)
+    .stroke({ color: 0x83efff, width: 4, alpha: 0.62 }));
+  floor.addChild(new Graphics().ellipse(360, 1090, 132, 17)
+    .stroke({ color: 0xe0fbff, width: 2, alpha: 0.48 }));
+  root.addChild(floor);
+
+  const particles = [];
+  for (let i = 0; i < 30; i++) {
+    const radius = 2 + (i % 3);
+    const node = new Container();
+    node.addChild(new Graphics().circle(0, 0, radius * 3).fill({ color: 0x5de5ff, alpha: 0.11 }));
+    node.addChild(new Graphics().circle(0, 0, radius).fill({ color: 0xe4fcff, alpha: 0.8 }));
+    node.x = 75 + ((i * 113) % 570);
+    node.y = 190 + ((i * 71) % 800);
+    root.addChild(node);
+    particles.push({ node, baseY: node.y, phase: i * 0.61, speed: 10 + (i % 4) * 5 });
+  }
+
+  return { root, halo, core, floor, particles };
+}
+
 export class PixiStage {
   constructor(host) {
     Object.assign(this, {
-      host, app: null, character: null, characterRig: null, background: null, digitalWorld: null,
+      host, app: null, character: null, characterRig: null, background: null, digitalWorld: null, awakeningWorld: null,
       time: 0, sceneIndex: 0, motionState: "idle", stateElapsed: 0
     });
   }
@@ -121,6 +180,10 @@ export class PixiStage {
 
     this.digitalWorld = createDigitalWorld();
     this.app.stage.addChild(this.digitalWorld.root);
+
+    this.awakeningWorld = createAwakeningWorld();
+    this.awakeningWorld.root.visible = false;
+    this.app.stage.addChild(this.awakeningWorld.root);
 
     this.characterRig = createNexbekCharacter(this.host);
     await this.characterRig.load();
@@ -150,13 +213,35 @@ export class PixiStage {
     }
   }
 
+  renderAwakeningWorld() {
+    const t = this.time;
+    const world = this.awakeningWorld;
+    this.background.clear().rect(0, 0, 720, 1280).fill(0x08182f);
+    world.root.visible = true;
+    world.halo.rotation = Math.sin(t * 0.65) * 0.035;
+    world.halo.scale.set(1 + Math.sin(t * 1.15) * 0.025);
+    world.core.alpha = 0.78 + (Math.sin(t * 2.1) + 1) * 0.11;
+    world.floor.scale.x = 1 + Math.sin(t * 1.8) * 0.035;
+    for (const particle of world.particles) {
+      const y = particle.baseY - ((t * particle.speed + particle.phase * 34) % 900);
+      particle.node.y = y < 120 ? y + 900 : y;
+      particle.node.x += Math.sin(t * 0.7 + particle.phase) * 0.1;
+      particle.node.alpha = 0.4 + (Math.sin(t * 1.8 + particle.phase) + 1) * 0.25;
+    }
+  }
+
   renderFrame() {
     if (!this.app || !this.characterRig) return;
     const t = this.time;
     if (this.sceneIndex === 0) {
+      this.awakeningWorld.root.visible = false;
       this.renderDigitalWorld();
+    } else if (this.sceneIndex === 1) {
+      this.digitalWorld.root.visible = false;
+      this.renderAwakeningWorld();
     } else {
       this.digitalWorld.root.visible = false;
+      this.awakeningWorld.root.visible = false;
       const palettes = [
         [0xffe27c, 0xffad64], [0xff9b75, 0xff6b83], [0xa9a1ff, 0x69c7f4],
         [0x8ce0b2, 0x52b99a], [0x9bd5ff, 0x8a9cff], [0xe0a8ff, 0x9d8cff]
