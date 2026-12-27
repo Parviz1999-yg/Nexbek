@@ -148,6 +148,7 @@ export class PixiStage {
 
     this.character = createFallbackRobot();
     this.character.position.set(360, 890);
+    this.character.visible = false;
     this.app.stage.addChild(this.character);
 
     this.app.ticker.add(() => this.renderFrame());
@@ -161,7 +162,7 @@ export class PixiStage {
   renderDigitalWorld() {
     const t = this.time;
     const world = this.digitalWorld;
-    this.background.clear().rect(0, 0, 720, 1280).fill(0x536bd0);
+    this.background.clear().rect(0, 0, 720, 1280).fill(0x101a36);
     world.root.visible = true;
     world.energyCore.rotation = Math.sin(t * 0.32) * 0.035;
     world.energyCore.scale.set(1 + Math.sin(t * 1.4) * 0.018);
