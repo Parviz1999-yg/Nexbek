@@ -47,6 +47,11 @@ export class RiveCharacter {
       const finish = () => {
         if (settled || !this.instance) return;
         try {
+          // Canvas hidden holatda resize qilinsa, drawing surface 0x0 bo‘lishi mumkin.
+          // Uni ko‘rinadigan qilib, keyin o‘lchamini hisoblaymiz.
+          this.canvas.hidden = false;
+          this.canvas.style.background = "transparent";
+          this.canvas.style.backgroundColor = "transparent";
           this.instance.resizeDrawingSurfaceToCanvas();
 
           const contents = this.instance.contents;
@@ -91,9 +96,13 @@ export class RiveCharacter {
             console.warn("NEXBEK: View Model Instance topilmadi; blink avtomatik ishlamaydi.");
           }
 
-          this.canvas.style.backgroundColor = "transparent";
-          this.canvas.hidden = false;
           if (this.fallbackCharacter) this.fallbackCharacter.visible = false;
+          requestAnimationFrame(() => {
+            if (this.instance && this.status === "loaded") {
+              this.instance.resizeDrawingSurfaceToCanvas();
+              this.instance.drawFrame?.();
+            }
+          });
           this.status = "loaded";
           this.playState(this.requestedState);
           console.info("NEXBEK: Rive modeli muvaffaqiyatli ishga tushdi.");
@@ -106,6 +115,8 @@ export class RiveCharacter {
 
       // Artboard va State Machine nomlari tekshirildi. Endi alohida probe
       // yaratmasdan to‘g‘ridan-to‘g‘ri kerakli State Machine ishga tushiriladi.
+      this.canvas.hidden = false;
+      this.canvas.style.background = "transparent";
       this.canvas.style.backgroundColor = "transparent";
       this.instance = new window.rive.Rive({
         src: ENGINE_CONFIG.riveAsset,
