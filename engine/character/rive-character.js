@@ -6,16 +6,9 @@ const BOOL_INPUTS = { walk: "isMoving", run: "isRunning", talk: "isTalking" };
 export class RiveCharacter {
   constructor(canvas, fallbackCharacter) {
     Object.assign(this, {
-      canvas,
-      fallbackCharacter,
-      instance: null,
-      status: "fallback",
-      requestedState: "idle",
-      inputs: [],
-      inputMap: new Map(),
-      lastTrigger: "",
-      blinkTrigger: null,
-      blinkTimer: null,
+      canvas, fallbackCharacter, instance: null, status: "fallback",
+      requestedState: "idle", inputs: [], inputMap: new Map(),
+      lastTrigger: "", blinkTrigger: null, blinkTimer: null,
       activeStateMachine: ""
     });
   }
@@ -24,17 +17,19 @@ export class RiveCharacter {
     return new Promise((resolve) => {
       if (!window.rive?.Rive) {
         this.status = "runtime-unavailable";
+        this.canvas.hidden = true;
         console.error("NEXBEK: Rive runtime global topilmadi.");
         resolve(false);
         return;
       }
 
       let settled = false;
-
       const fail = (error) => {
         if (settled) return;
         settled = true;
         this.status = "asset-load-error";
+        this.canvas.hidden = true;
+        if (this.fallbackCharacter) this.fallbackCharacter.visible = true;
         console.error("NEXBEK: Rive yuklash xatosi.", {
           asset: ENGINE_CONFIG.riveAsset,
           requestedArtboard: ENGINE_CONFIG.artboard,
@@ -47,8 +42,6 @@ export class RiveCharacter {
       const finish = () => {
         if (settled || !this.instance) return;
         try {
-          // Canvas hidden holatda resize qilinsa, drawing surface 0x0 bo‘lishi mumkin.
-          // Uni ko‘rinadigan qilib, keyin o‘lchamini hisoblaymiz.
           this.canvas.hidden = false;
           this.canvas.style.background = "transparent";
           this.canvas.style.backgroundColor = "transparent";
@@ -58,29 +51,21 @@ export class RiveCharacter {
           const artboard = (contents?.artboards || []).find(
             (item) => item.name === ENGINE_CONFIG.artboard
           );
-
           this.activeStateMachine = ENGINE_CONFIG.stateMachine;
+          this.inputs = this.instance.stateMachineInputs?.(ENGINE_CONFIG.stateMachine) || [];
+          this.inputMap = new Map(this.inputs.map((input) => [input.name, input]));
+
           console.info("NEXBEK: Rive fayli yuklandi.", {
             activeArtboard: this.instance.activeArtboard,
             requestedStateMachine: ENGINE_CONFIG.stateMachine,
-            availableStateMachines: (artboard?.stateMachines || []).map(
-              (machine) => machine.name
-            ),
+            availableStateMachines: (artboard?.stateMachines || []).map((machine) => machine.name),
             activeStateMachine: this.activeStateMachine,
+            stateMachineInputs: this.inputs.map((input) => ({ name: input.name, type: input.type })),
             artboards: (contents?.artboards || []).map((item) => item.name)
           });
 
           const viewModel = this.instance.viewModelInstance;
           if (viewModel) {
-            const properties = viewModel.properties || [];
-            console.info("NEXBEK: View Model tekshiruvi:", {
-              viewModelName: viewModel.viewModelName || null,
-              properties: properties.map((property) => ({
-                name: property.name,
-                type: property.type
-              }))
-            });
-
             try {
               this.blinkTrigger = viewModel.trigger("blink");
               if (this.blinkTrigger) {
@@ -97,13 +82,13 @@ export class RiveCharacter {
           }
 
           if (this.fallbackCharacter) this.fallbackCharacter.visible = false;
+          this.status = "loaded";
           requestAnimationFrame(() => {
             if (this.instance && this.status === "loaded") {
               this.instance.resizeDrawingSurfaceToCanvas();
               this.instance.drawFrame?.();
             }
           });
-          this.status = "loaded";
           this.playState(this.requestedState);
           console.info("NEXBEK: Rive modeli muvaffaqiyatli ishga tushdi.");
           settled = true;
@@ -113,11 +98,16 @@ export class RiveCharacter {
         }
       };
 
-      // Artboard va State Machine nomlari tekshirildi. Endi alohida probe
-      // yaratmasdan to‘g‘ridan-to‘g‘ri kerakli State Machine ishga tushiriladi.
       this.canvas.hidden = false;
       this.canvas.style.background = "transparent";
       this.canvas.style.backgroundColor = "transparent";
+      const layout = window.rive.Layout && window.rive.Fit && window.rive.Alignment
+        ? new window.rive.Layout({
+            fit: window.rive.Fit.Contain,
+            alignment: window.rive.Alignment.Center
+          })
+        : undefined;
+
       this.instance = new window.rive.Rive({
         src: ENGINE_CONFIG.riveAsset,
         canvas: this.canvas,
@@ -125,6 +115,8 @@ export class RiveCharacter {
         autoBind: true,
         artboard: ENGINE_CONFIG.artboard,
         stateMachine: ENGINE_CONFIG.stateMachine,
+        layout,
+        useOffscreenRenderer: true,
         onLoad: finish,
         onLoadError: fail
       });
@@ -136,9 +128,7 @@ export class RiveCharacter {
     const scheduleNextBlink = () => {
       const delay = 3200 + Math.random() * 3300;
       this.blinkTimer = window.setTimeout(() => {
-        if (this.status === "loaded" && this.blinkTrigger) {
-          this.blinkTrigger.trigger();
-        }
+        if (this.status === "loaded" && this.blinkTrigger) this.blinkTrigger.trigger();
         if (this.status === "loaded") scheduleNextBlink();
       }, delay);
     };
@@ -164,6 +154,7 @@ export class RiveCharacter {
     if (TRIGGERS.has(name) && this.lastTrigger !== name) {
       const trigger = this.inputMap.get(name);
       if (trigger?.fire) trigger.fire();
+      else if (trigger?.trigger) trigger.trigger();
       this.lastTrigger = name;
     }
     if (!TRIGGERS.has(name)) this.lastTrigger = "";
