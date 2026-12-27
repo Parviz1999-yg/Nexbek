@@ -6,12 +6,15 @@
   "scenes": [
     {
       "id": "digital-world", "start": 0, "end": 15,
-      "title": "🌌 Raqamli olam", "subtitle": "Bir kuni, raqamli olamda...",
+      "title": "🌌 Raqamli olam",
+      "subtitle": "Bir kuni, raqamli olamda...",
+      "narration": "Raqamli olamning sokin bag‘rida, kichik bir robot asta-sekin uyg‘onishga tayyorlanardi.",
       "motionCues": [{ "start": 0, "end": 15, "state": "idle" }]
     },
     {
       "id": "awakening", "start": 15, "end": 35,
       "title": "🤖 Uyg‘onish", "subtitle": "Hmm... Bu nima?",
+      "narration": "Uning ko‘zlarida ilk shu’la porladi. Atrofdagi sirli chiroqlar uni hayratga soldi.",
       "motionCues": [
         { "start": 15, "end": 22, "state": "wake" },
         { "start": 22, "end": 35, "state": "wonder" }
@@ -20,6 +23,7 @@
     {
       "id": "portal", "start": 35, "end": 50,
       "title": "🌀 Sirli portal", "subtitle": "Voy! Bu qayerga olib boradi?",
+      "narration": "Birdan uning qarshisida yorqin portal ochildi. NEXBEK noma’lum olam sari qadam tashladi.",
       "motionCues": [
         { "start": 35, "end": 42, "state": "wonder" },
         { "start": 42, "end": 50, "state": "walk" }
@@ -28,11 +32,13 @@
     {
       "id": "nature", "start": 50, "end": 75,
       "title": "🌳 Yangi olam", "subtitle": "Bu tovushlar... ajoyib!",
+      "narration": "Portal ortida uni yam-yashil tabiat, mayin shamol va qushlarning sayrashi kutardi.",
       "motionCues": [{ "start": 50, "end": 75, "state": "walk" }]
     },
     {
       "id": "butterfly", "start": 75, "end": 100,
       "title": "🦋 Kapalak bilan uchrashuv", "subtitle": "Sen ham raqamlimisan?",
+      "narration": "Kichkina kapalak uning burniga qo‘ndi. NEXBEK esa bu yangi do‘st bilan tanishishga shoshildi.",
       "motionCues": [
         { "start": 75, "end": 82, "state": "walk" },
         { "start": 82, "end": 85, "state": "wonder" },
@@ -46,14 +52,15 @@
     {
       "id": "ending", "start": 100, "end": 110,
       "title": "⭐ Davomi bor...", "subtitle": "Bu hali boshlanishi edi!",
+      "narration": "Ba’zan eng katta sarguzashtlar oddiy bir savoldan boshlanadi.",
       "motionCues": [{ "start": 100, "end": 110, "state": "cheer" }]
     }
   ],
   "character": {
     "asset": "character/model/nexbek.riv",
     "artboard": "torso",
-    "stateMachine": "tajriba"
+    "stateMachine": "tajrba"
   },
   "audio": { "nexbekVoice": null, "narratorVoice": null, "music": null, "sfx": [] },
-  "status": "prototype"
+  "status": "animatic"
 }
