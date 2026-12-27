@@ -16,11 +16,11 @@ main{max-width:900px;margin:auto;padding:12px}
 .stage{position:relative;width:min(100%,540px);margin:auto;aspect-ratio:9/16;overflow:hidden;border:4px solid #fff;border-radius:24px;background:#ffd66f;box-shadow:0 14px 40px #0007}
 .pixi-canvas,.rive-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pixi-canvas{z-index:1}.rive-canvas{z-index:2;pointer-events:none}.rive-canvas[hidden]{display:none}
-.loading-screen{position:absolute;z-index:4;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 42%,#294d78 0%,#17284c 48%,#101936 100%);opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
+.loading-screen{position:absolute;z-index:4;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 35%,#b8f8ff 0%,#7b9cff 42%,#9a7bf1 72%,#f5a9d7 100%);opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
 .loading-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-.loader-mark{width:68px;height:68px;border:4px solid #ffffff30;border-top-color:#9ef1ff;border-right-color:#ffe27c;border-radius:50%;animation:loader-spin 1s linear infinite;box-shadow:0 0 28px #66dcff55}
-.loader-title{font-size:22px;font-weight:950;letter-spacing:.2em;color:#eafaff}
-.loader-caption{font-size:12px;letter-spacing:.12em;color:#b9c9e9}
+.loader-mark{width:68px;height:68px;border:4px solid #ffffff80;border-top-color:#ffffff;border-right-color:#ffef9b;border-radius:50%;animation:loader-spin 1s linear infinite;box-shadow:0 0 28px #66dcff55}
+.loader-title{font-size:22px;font-weight:950;letter-spacing:.2em;color:#25356f}
+.loader-caption{font-size:12px;letter-spacing:.12em;color:#344b88}
 @keyframes loader-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.loader-mark{animation:none}}
 .overlay{position:absolute;z-index:3;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:5%}
@@ -46,7 +46,7 @@ button.go{background:#18a7c9;color:#08213a}
 <main>
 <header class="head">
   <div><div class="logo">NEXBEK ✦</div><div class="sublogo">RAQAMLI OLAMDAN KELGAN MEHMON</div></div>
-  <div class="tag">1-EPIZOD · HYBRID ENGINE v0.4</div>
+  <div class="tag">1-EPIZOD · HYBRID ENGINE v0.5</div>
 </header>
 <section class="stage" id="stage">
   <canvas id="rive-character" class="rive-canvas" hidden></canvas>
@@ -70,13 +70,13 @@ button.go{background:#18a7c9;color:#08213a}
 <section class="voice"><b>🎙 OVOZ YOZISH MATNI</b><p id="voiceText">Raqamli olamning sokin bag‘rida, kichik bir robot asta-sekin uyg‘ona boshladi.</p></section>
 <section class="status">
   <b>ISHCHI HOLAT</b>
-  <p id="engineStatus">Rive personaj modeli yuklanmoqda; xatolik bo‘lsa vaqtinchalik PixiJS modeli ko‘rsatiladi.</p>
+  <p id="engineStatus">Raqamli olam sahnasi tayyorlanmoqda; Rive personaj modeli ulanmoqda.</p>
 </section>
-<p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. NEXBEK Rive modeli asosiy personaj sifatida ulanadi; Rive yuklanmasa, vaqtinchalik PixiJS modeli ko‘rsatiladi. Ovoz alohida yoziladi.</p>
+<p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. NEXBEK Rive modeli sahnaga shaffof qatlam sifatida ulanadi; fon va yorug‘lik PixiJS tomonidan chiziladi. Ovoz alohida yoziladi.</p>
 </main>
 <script type="module">
 import { PixiStage } from "./engine/renderer/pixi-stage.js";
-import { RiveCharacter } from "./engine/character/rive-character.js?v=b2c6023";
+import { RiveCharacter } from "./engine/character/rive-character.js?v=scene001";
 import { EpisodeDirector } from "./engine/director/episode-director.js";
 
 const $ = (id) => document.getElementById(id);
@@ -84,7 +84,7 @@ const stage = new PixiStage($("stage"));
 const ui = {
   play: $("play"), status: $("status"), title: $("sceneTitle"),
   subtitle: $("subtitle"), time: $("time"), progress: $("progress"),
-  sceneButtons: []
+  sceneButtons: [], voiceText: $("voiceText")
 };
 
 try {
@@ -117,7 +117,7 @@ try {
   director.update();
   $("engineStatus").textContent = loaded
     ? "Rive personaj modeli yuklandi."
-    : "Rive modeli yuklanmadi. PixiJS vaqtinchalik modeli ko‘rsatilmoqda; brauzer konsolidagi xatoni tekshiring.";
+    : "Rive modeli yuklanmadi. Xavfsiz PixiJS zaxira modeli ko‘rsatildi; brauzer konsolidagi xatoni tekshiring.";
   $("loadingScreen").classList.add("is-hidden");
   ui.status.textContent = "Tayyor";
 } catch (error) {
