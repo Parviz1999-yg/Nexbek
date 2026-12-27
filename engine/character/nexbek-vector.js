@@ -2,7 +2,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const SOURCE = "./character/model/source/nexbek-front-master.svg?v=vector002";
 
 function wrapSvgGroup(svg, id, wrapperId) {
-  const node = svg.getElementById(id);
+  const node = svg.querySelector(`[id="${id}"]`);
   if (!node || !node.parentNode) throw new Error("NEXBEK SVG rig group missing: " + id);
   const wrapper = document.createElementNS(SVG_NS, "g");
   wrapper.setAttribute("id", wrapperId);
@@ -12,7 +12,7 @@ function wrapSvgGroup(svg, id, wrapperId) {
 }
 
 function opacity(svg, id, value) {
-  const node = svg.getElementById(id);
+  const node = svg.querySelector(`[id="${id}"]`);
   if (node) node.setAttribute("opacity", String(value));
 }
 
