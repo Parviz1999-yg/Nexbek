@@ -62,6 +62,11 @@ export class RiveCharacter {
             activeArtboard: this.instance.activeArtboard,
             requestedStateMachine: ENGINE_CONFIG.stateMachine,
             availableStateMachines: (artboard?.stateMachines || []).map((machine) => machine.name),
+            artboardDiagnostics: (contents?.artboards || []).map((item) => ({
+              name: item.name,
+              animations: item.animations || [],
+              stateMachines: (item.stateMachines || []).map((machine) => machine.name)
+            })),
             activeStateMachine: this.activeStateMachine,
             stateMachineInputs: this.inputs.map((input) => ({ name: input.name, type: input.type })),
             animationNames: this.animationNames,
