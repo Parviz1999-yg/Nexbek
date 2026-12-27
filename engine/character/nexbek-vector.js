@@ -45,6 +45,7 @@ export class NexbekVectorCharacter {
 
     const root = wrapSvgGroup(svg, "NEXBEK_ROOT", "NEXBEK_MOTION_ROOT");
     this.rig.root = root;
+    this.rig.shadow = wrapSvgGroup(svg, "GROUND_SHADOW", "GROUND_SHADOW_MOTION");
     this.rig.head = wrapSvgGroup(svg, "HEAD", "HEAD_MOTION");
     this.rig.torso = wrapSvgGroup(svg, "TORSO", "TORSO_MOTION");
     this.rig.leftArm = wrapSvgGroup(svg, "ARM_LEFT", "ARM_LEFT_MOTION");
@@ -114,6 +115,7 @@ export class NexbekVectorCharacter {
     }
 
     this.rig.root.setAttribute("transform", `translate(${this.offset} ${bob}) rotate(${bodyTilt} 450 700)`);
+    this.rig.shadow.setAttribute("transform", "translate(0 62)");
     this.rig.head.setAttribute("transform", `rotate(${headTilt} 450 330)`);
     const breath = state === "idle" ? 1 + Math.sin(t * 1.55) * 0.006 : 1;
     this.rig.torso.setAttribute("transform", `translate(450 520) scale(1 ${breath}) translate(-450 -520)`);
