@@ -70,7 +70,7 @@ button.go{background:#18a7c9;color:#08213a}
 <p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. NEXBEK mustaqil qatlamli vektor personaj sifatida ishlaydi; personaj animatsiyasi va fon PixiJS tomonidan boshqariladi. Ovoz alohida yoziladi.</p>
 </main>
 <script type="module">
-import { PixiStage } from "./engine/renderer/pixi-stage.js?v=portal001";
+import { PixiStage } from "./engine/renderer/pixi-stage.js?v=loading001";
 import { EpisodeDirector } from "./engine/director/episode-director.js?v=scene003";
 
 const $ = (id) => document.getElementById(id);
@@ -122,6 +122,9 @@ try {
   director.play();
 } catch (error) {
   console.error("NEXBEK engine init failed:", error);
+  loading.caption.textContent = "Yuklashda xatolik: " + (error?.message || "noma’lum xato");
+  loading.percent.textContent = "XATO";
+  loading.fill.style.background = "#ff6b75";
   $("engineStatus").textContent = "Dvigatel yuklanmadi. Internet aloqasi va brauzer konsolini tekshiring.";
   ui.status.textContent = "Xatolik";
 }
