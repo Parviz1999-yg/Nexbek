@@ -99,9 +99,8 @@ export class PixiStage {
     this.digitalWorld = createDigitalWorld();
     this.app.stage.addChild(this.digitalWorld.root);
 
-    this.characterRig = createNexbekCharacter();
-    this.character = this.characterRig.root;
-    this.app.stage.addChild(this.character);
+    this.characterRig = createNexbekCharacter(this.host);
+    await this.characterRig.load();
 
     this.app.ticker.add(() => this.renderFrame());
     return this;
@@ -129,7 +128,7 @@ export class PixiStage {
   }
 
   renderFrame() {
-    if (!this.app || !this.character) return;
+    if (!this.app || !this.characterRig) return;
     const t = this.time;
     if (this.sceneIndex === 0) {
       this.renderDigitalWorld();
@@ -143,15 +142,17 @@ export class PixiStage {
       this.background.clear().rect(0, 0, 720, 1280).fill(colors[0]).rect(0, 760, 720, 520).fill(colors[1]);
     }
 
-    this.characterRig.update(this.motionState, this.stateElapsed, t);
+    this.characterRig.updateMotion(this.motionState, this.stateElapsed, t);
     let x = 360;
     if (t >= 35 && t < 50) x = 360 + ((t - 35) / 15) * 100;
     else if (t >= 50 && t < 85) x = 210 + ((t - 50) / 35) * 280;
     else if (t >= 85 && t < 90) x = 490 + ((t - 85) / 5) * 75;
-    this.character.x = x;
+    this.characterRig.setOffset(x - 360);
   }
 
   destroy() {
+    this.characterRig?.destroy();
+    this.characterRig = null;
     this.app?.destroy(true);
     this.app = null;
   }
