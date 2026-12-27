@@ -1,179 +1,157 @@
-import { Container, Graphics } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.mjs";
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SOURCE = "./character/model/source/nexbek-front-master.svg?v=vector002";
 
-const C = Object.freeze({
-  shell: 0xdce6ef, highlight: 0xffffff, edge: 0x53647d,
-  dark: 0x172943, face: 0x142b49, blue: 0x54dfff,
-  blueLight: 0xb8f5ff, joint: 0x8296aa, shadow: 0x07152d
-});
-
-function rounded(x, y, w, h, radius, fill, stroke = C.edge, width = 5) {
-  const g = new Graphics();
-  g.roundRect(x, y, w, h, radius).fill(fill).stroke({ color: stroke, width });
-  return g;
+function wrapSvgGroup(svg, id, wrapperId) {
+  const node = svg.getElementById(id);
+  if (!node || !node.parentNode) throw new Error("NEXBEK SVG rig group missing: " + id);
+  const wrapper = document.createElementNS(SVG_NS, "g");
+  wrapper.setAttribute("id", wrapperId);
+  node.parentNode.insertBefore(wrapper, node);
+  wrapper.appendChild(node);
+  return wrapper;
 }
 
-function makeEye() {
-  const eye = new Container();
-  eye.addChild(new Graphics().ellipse(0, 0, 17, 25).fill(C.blue).stroke({ color: C.blueLight, width: 2 }));
-  eye.addChild(new Graphics().ellipse(-6, -9, 5, 8).fill(C.highlight));
-  eye.addChild(new Graphics().ellipse(6, 9, 2.5, 3).fill(0x1597d2));
-  return eye;
+function opacity(svg, id, value) {
+  const node = svg.getElementById(id);
+  if (node) node.setAttribute("opacity", String(value));
 }
 
-export function createNexbekCharacter() {
-  const root = new Container();
-  root.label = "NEXBEK independent vector character";
-
-  const shadow = new Graphics().ellipse(0, 0, 105, 17).fill({ color: C.shadow, alpha: 0.32 });
-  shadow.y = 218;
-  root.addChild(shadow);
-
-  const legs = new Container();
-  const leftLeg = new Container();
-  const rightLeg = new Container();
-  for (const [limb, x] of [[leftLeg, -37], [rightLeg, 37]]) {
-    limb.position.set(x, 105);
-    limb.addChild(rounded(-15, 0, 30, 82, 14, C.shell, C.edge, 5));
-    limb.addChild(new Graphics().roundRect(-12, 8, 7, 54, 4).fill({ color: C.highlight, alpha: 0.7 }));
-    limb.addChild(new Graphics().circle(0, 12, 9).fill(C.joint).stroke({ color: C.edge, width: 3 }));
-    const foot = new Container();
-    foot.position.set(0, 72);
-    foot.addChild(rounded(-24, 0, 49, 25, 12, 0xb9c9d8, C.edge, 5));
-    foot.addChild(new Graphics().roundRect(-13, 5, 25, 4, 2).fill(C.blue));
-    limb.addChild(foot);
-    limb.pivot.set(0, 13);
-    legs.addChild(limb);
+export class NexbekVectorCharacter {
+  constructor(host) {
+    this.host = host;
+    this.layer = null;
+    this.svg = null;
+    this.rig = {};
+    this.offset = 0;
+    this.status = "not-loaded";
   }
-  root.addChild(legs);
 
-  const arms = new Container();
-  const leftArm = new Container();
-  const rightArm = new Container();
-  for (const [limb, x, side] of [[leftArm, -83, -1], [rightArm, 83, 1]]) {
-    limb.position.set(x, -35);
-    limb.addChild(rounded(-13, 0, 26, 79, 13, C.shell, C.edge, 5));
-    limb.addChild(new Graphics().roundRect(-9, 8, 6, 49, 3).fill({ color: C.highlight, alpha: 0.72 }));
-    limb.addChild(new Graphics().circle(0, 12, 10).fill(C.joint).stroke({ color: C.edge, width: 3 }));
-    const hand = new Graphics().roundRect(-17, 68, 34, 27, 12).fill(0xc8d6e2).stroke({ color: C.edge, width: 4 });
-    hand.roundRect(side < 0 ? -18 : 10, 76, 8, 17, 4).fill(0xb4c5d5);
-    limb.addChild(hand);
-    limb.pivot.set(0, 14);
-    arms.addChild(limb);
+  async load() {
+    const response = await fetch(SOURCE, { cache: "no-cache" });
+    if (!response.ok) throw new Error("NEXBEK SVG source could not be loaded: " + response.status);
+    const source = await response.text();
+    const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
+    if (parsed.querySelector("parsererror")) throw new Error("NEXBEK SVG source is invalid.");
+    const svg = document.importNode(parsed.documentElement, true);
+    svg.setAttribute("viewBox", "200 80 500 890");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    svg.removeAttribute("role");
+    svg.style.display = "block";
+    svg.style.width = "100%";
+    svg.style.height = "100%";
+    svg.style.overflow = "visible";
+
+    const root = wrapSvgGroup(svg, "NEXBEK_ROOT", "NEXBEK_MOTION_ROOT");
+    this.rig.root = root;
+    this.rig.head = wrapSvgGroup(svg, "HEAD", "HEAD_MOTION");
+    this.rig.torso = wrapSvgGroup(svg, "TORSO", "TORSO_MOTION");
+    this.rig.leftArm = wrapSvgGroup(svg, "ARM_LEFT", "ARM_LEFT_MOTION");
+    this.rig.rightArm = wrapSvgGroup(svg, "ARM_RIGHT", "ARM_RIGHT_MOTION");
+    this.rig.leftLeg = wrapSvgGroup(svg, "LEG_LEFT", "LEG_LEFT_MOTION");
+    this.rig.rightLeg = wrapSvgGroup(svg, "LEG_RIGHT", "LEG_RIGHT_MOTION");
+
+    this.layer = document.createElement("div");
+    this.layer.className = "nexbek-character-layer";
+    this.layer.setAttribute("aria-label", "NEXBEK mustaqil animatsion personaji");
+    this.layer.appendChild(svg);
+    this.host.appendChild(this.layer);
+    this.svg = svg;
+    this.status = "loaded";
+    this.updateMotion("idle", 0, 0);
+    return true;
   }
-  root.addChild(arms);
 
-  const torso = new Container();
-  torso.addChild(rounded(-72, -53, 144, 157, 38, C.shell, C.edge, 7));
-  torso.addChild(new Graphics().roundRect(-56, -42, 12, 112, 6).fill({ color: C.highlight, alpha: 0.65 }));
-  torso.addChild(new Graphics().roundRect(53, -32, 8, 93, 4).fill({ color: 0x9aafc2, alpha: 0.7 }));
-  torso.addChild(new Graphics().roundRect(-52, -18, 104, 80, 20).fill(0x203956).stroke({ color: 0x718ba7, width: 4 }));
-  torso.addChild(new Graphics().roundRect(-39, -7, 78, 57, 15).fill(0x102b49).stroke({ color: 0x385b7d, width: 2 }));
-  const emblemGlow = new Graphics().roundRect(-28, 3, 56, 34, 9).fill({ color: C.blue, alpha: 0.18 });
-  const emblem = new Graphics().roundRect(-23, 8, 46, 24, 7).fill(C.blue).stroke({ color: C.blueLight, width: 2 });
-  emblemGlow.filters = [];
-  torso.addChild(emblemGlow, emblem);
-  torso.addChild(new Graphics().circle(-46, 83, 5).fill(C.blue).circle(0, 83, 5).fill(C.blue).circle(46, 83, 5).fill(C.blue));
-  root.addChild(torso);
+  setOffset(pixels) {
+    this.offset = Number(pixels) || 0;
+  }
 
-  const neck = new Graphics().roundRect(-22, -82, 44, 34, 12).fill(C.joint).stroke({ color: C.edge, width: 4 });
-  root.addChild(neck);
-
-  const head = new Container();
-  head.position.set(0, -142);
-  head.addChild(rounded(-98, -83, 196, 166, 51, C.shell, C.edge, 7));
-  head.addChild(new Graphics().roundRect(-82, -69, 164, 137, 42).fill(C.face).stroke({ color: 0x526c8c, width: 5 }));
-  head.addChild(new Graphics().roundRect(-68, -59, 136, 5, 2).fill({ color: C.blue, alpha: 0.5 }));
-  const leftEye = makeEye();
-  const rightEye = makeEye();
-  leftEye.position.set(-36, -8);
-  rightEye.position.set(36, -8);
-  head.addChild(leftEye, rightEye);
-
-  const mouth = new Graphics();
-  mouth.moveTo(-15, 35).quadraticCurveTo(0, 47, 15, 35).stroke({ color: C.blue, width: 4, cap: "round" });
-  head.addChild(mouth);
-
-  const leftEar = new Graphics().roundRect(-111, -31, 18, 57, 8).fill(0xaebfce).stroke({ color: C.edge, width: 4 });
-  const rightEar = new Graphics().roundRect(93, -31, 18, 57, 8).fill(0xaebfce).stroke({ color: C.edge, width: 4 });
-  leftEar.addChild(new Graphics().roundRect(-1, 12, 4, 18, 2).fill(C.blue));
-  rightEar.addChild(new Graphics().roundRect(15, 12, 4, 18, 2).fill(C.blue));
-  head.addChild(leftEar, rightEar);
-  head.addChild(new Graphics().roundRect(-31, -91, 62, 10, 5).fill(0xb9c9d8).stroke({ color: C.edge, width: 3 }));
-  root.addChild(head);
-
-  root.scale.set(0.92);
-  root.position.set(360, 880);
-
-  function update(state = "idle", elapsed = 0, episodeTime = 0) {
+  updateMotion(state = "idle", elapsed = 0, episodeTime = 0) {
+    if (!this.svg || this.status !== "loaded") return;
     const t = episodeTime;
     const fast = state === "run";
     const gait = Math.sin(elapsed * (fast ? 14 : 7));
-    let bob = Math.sin(t * 2.1) * 2;
+    let bob = Math.sin(t * 2.1) * 1.2;
     let bodyTilt = 0;
     let armSwing = 0;
     let legSwing = 0;
-    let headTilt = Math.sin(t * 1.1) * 0.018;
+    let headTilt = Math.sin(t * 1.1) * 1.0;
 
     if (state === "wake") {
       const p = Math.min(1, elapsed / 4);
-      bob = 10 * (1 - p);
-      headTilt = -0.12 * (1 - p);
-      armSwing = -0.16 * p;
+      bob = 7 * (1 - p);
+      headTilt = -7 * (1 - p);
+      armSwing = -10 * p;
     } else if (state === "wonder") {
-      headTilt = Math.sin(t * 2.2) * 0.11;
-      armSwing = -0.24;
+      headTilt = Math.sin(t * 2.2) * 6;
+      armSwing = -13;
     } else if (state === "walk" || fast) {
-      legSwing = gait * (fast ? 0.7 : 0.38);
-      armSwing = gait * (fast ? 0.62 : 0.34);
-      bob = Math.abs(gait) * (fast ? 10 : 5);
-      bodyTilt = fast ? 0.055 : 0.018;
+      legSwing = gait * (fast ? 22 : 13);
+      armSwing = gait * (fast ? 25 : 14);
+      bob = Math.abs(gait) * (fast ? 7 : 4);
+      bodyTilt = fast ? 3.5 : 1.2;
     } else if (state === "stumble") {
       const wobble = Math.sin(elapsed * 11);
-      bodyTilt = 0.16 + wobble * 0.12;
-      armSwing = wobble * 0.65;
-      legSwing = -0.28 + wobble * 0.18;
-      bob = 7;
+      bodyTilt = 9 + wobble * 7;
+      armSwing = wobble * 32;
+      legSwing = -15 + wobble * 10;
+      bob = 6;
     } else if (state === "fall") {
       const p = Math.min(1, elapsed / 1.7);
-      bodyTilt = 1.28 * p;
-      bob = 28 * p;
-      armSwing = 0.8 * p;
-      legSwing = -0.18 * p;
+      bodyTilt = 72 * p;
+      bob = 24 * p;
+      armSwing = 46 * p;
+      legSwing = -12 * p;
     } else if (state === "recover") {
       const p = Math.min(1, elapsed / 2.6);
-      bodyTilt = 1.28 * (1 - p);
-      bob = 28 * (1 - p);
-      armSwing = -0.5 * (1 - p);
+      bodyTilt = 72 * (1 - p);
+      bob = 24 * (1 - p);
+      armSwing = -28 * (1 - p);
     } else if (state === "cheer") {
-      bob = -Math.abs(Math.sin(t * 5.5)) * 16;
-      armSwing = 1.12;
+      bob = -Math.abs(Math.sin(t * 5.5)) * 11;
+      armSwing = 64;
     }
 
-    torso.y = bob * 0.32;
-    head.y = -142 + bob * 0.68;
-    head.rotation = headTilt;
-    leftArm.rotation = -armSwing - (state === "cheer" ? 0.9 : 0);
-    rightArm.rotation = armSwing + (state === "cheer" ? 0.9 : 0);
-    leftLeg.rotation = legSwing;
-    rightLeg.rotation = -legSwing;
-    root.rotation = bodyTilt;
-    root.y = 880 + bob;
-    shadow.scale.x = fast ? 0.74 : state === "fall" ? 0.68 : 1;
+    this.rig.root.setAttribute("transform", `translate(${this.offset} ${bob})`);
+    this.rig.head.setAttribute("transform", `rotate(${headTilt} 450 330)`);
+    const breath = state === "idle" ? 1 + Math.sin(t * 1.55) * 0.006 : 1;
+    this.rig.torso.setAttribute("transform", `translate(450 520) rotate(${bodyTilt}) scale(1 ${breath}) translate(-450 -520)`);
+    this.rig.leftArm.setAttribute("transform", `rotate(${-armSwing} 326 488)`);
+    this.rig.rightArm.setAttribute("transform", `rotate(${armSwing} 574 488)`);
+    this.rig.leftLeg.setAttribute("transform", `rotate(${legSwing} 382 690)`);
+    this.rig.rightLeg.setAttribute("transform", `rotate(${-legSwing} 518 690)`);
 
-    const blinkPhase = (t % 4.6);
-    const blink = blinkPhase > 4.38 && blinkPhase < 4.53 ? 0.12 : 1;
-    leftEye.scale.y = blink;
-    rightEye.scale.y = blink;
-    mouth.clear();
-    if (state === "wake" || state === "wonder") {
-      mouth.ellipse(0, 38, 8, 10).stroke({ color: C.blue, width: 4 });
-    } else if (state === "fall" || state === "stumble") {
-      mouth.ellipse(0, 39, 10, 8).stroke({ color: C.blue, width: 4 });
-    } else {
-      mouth.moveTo(-15, 35).quadraticCurveTo(0, state === "cheer" ? 54 : 46, 15, 35)
-        .stroke({ color: C.blue, width: 4, cap: "round" });
+    const phase = t % 4.8;
+    const blinking = phase > 4.52 && phase < 4.68;
+    const surprised = state === "wake" && elapsed < 1.1;
+    for (const side of ["LEFT", "RIGHT"]) {
+      opacity(this.svg, `EYE_${side}_OPEN`, blinking ? 0 : surprised ? 0 : 1);
+      opacity(this.svg, `EYE_${side}_HALF`, 0);
+      opacity(this.svg, `EYE_${side}_CLOSED`, blinking ? 1 : 0);
+      opacity(this.svg, `EYE_${side}_SURPRISED`, surprised ? 1 : 0);
+      opacity(this.svg, `BROW_${side}_NEUTRAL`, state === "wonder" ? 0 : 1);
+      opacity(this.svg, `BROW_${side}_RAISED`, state === "wonder" || surprised ? 1 : 0);
+      opacity(this.svg, `BROW_${side}_WORRIED`, state === "stumble" || state === "fall" ? 1 : 0);
+    }
+
+    const mouthMode = state === "wake" || state === "wonder" ? "OPEN"
+      : state === "fall" || state === "stumble" ? "TALK_O"
+      : state === "talk" ? "TALK_A" : "SMILE";
+    for (const mode of ["NEUTRAL", "SMILE", "OPEN", "TALK_A", "TALK_O"]) {
+      opacity(this.svg, `MOUTH_${mode}`, mode === mouthMode ? 1 : 0);
     }
   }
 
-  return { root, update, updateMotion: update };
+  destroy() {
+    this.layer?.remove();
+    this.layer = null;
+    this.svg = null;
+    this.rig = {};
+    this.status = "destroyed";
+  }
+}
+
+export function createNexbekCharacter(host) {
+  return new NexbekVectorCharacter(host);
 }
