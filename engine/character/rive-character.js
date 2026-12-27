@@ -1,4 +1,4 @@
-import { ENGINE_CONFIG } from "../core/config.js?v=scene002";
+import { ENGINE_CONFIG } from "../core/config.js?v=scene003";
 
 const TRIGGERS = new Set(["wake", "stumble", "fall", "recover", "cheer"]);
 const BOOL_INPUTS = { walk: "isMoving", run: "isRunning", talk: "isTalking" };
@@ -9,7 +9,8 @@ export class RiveCharacter {
       canvas, fallbackCharacter, instance: null, status: "fallback",
       requestedState: "idle", inputs: [], inputMap: new Map(),
       lastTrigger: "", blinkTrigger: null, blinkTimer: null,
-      activeStateMachine: ""
+      activeStateMachine: "", animationNames: [], idleAnimationName: "", activeTimeline: "",
+      activeMotion: "idle"
     });
   }
 
@@ -52,6 +53,9 @@ export class RiveCharacter {
             (item) => item.name === ENGINE_CONFIG.artboard
           );
           this.activeStateMachine = ENGINE_CONFIG.stateMachine;
+          this.animationNames = this.instance.animationNames || artboard?.animations || [];
+          this.idleAnimationName = this.animationNames.find((name) => /tinch|idle|rest|breath/i.test(name)) ||
+            (this.animationNames.length === 1 ? this.animationNames[0] : "");
           this.inputs = this.instance.stateMachineInputs?.(ENGINE_CONFIG.stateMachine) || [];
           this.inputMap = new Map(this.inputs.map((input) => [input.name, input]));
 
@@ -61,6 +65,8 @@ export class RiveCharacter {
             availableStateMachines: (artboard?.stateMachines || []).map((machine) => machine.name),
             activeStateMachine: this.activeStateMachine,
             stateMachineInputs: this.inputs.map((input) => ({ name: input.name, type: input.type })),
+            animationNames: this.animationNames,
+            selectedIdleAnimation: this.idleAnimationName || null,
             artboards: (contents?.artboards || []).map((item) => item.name)
           });
 
@@ -91,6 +97,7 @@ export class RiveCharacter {
           });
           this.instance.play(ENGINE_CONFIG.stateMachine);
           this.playState(this.requestedState);
+          this.updateMotion(this.requestedState, 0, 0);
           console.info("NEXBEK: Rive modeli muvaffaqiyatli ishga tushdi.");
           settled = true;
           resolve(true);
@@ -161,6 +168,60 @@ export class RiveCharacter {
     if (!TRIGGERS.has(name)) this.lastTrigger = "";
   }
 
+  updateMotion(name, elapsed = 0, episodeTime = 0) {
+    if (this.status !== "loaded") return;
+    this.playState(name);
+    const isIdle = name === "idle";
+    if (isIdle) {
+      if (this.activeTimeline !== this.idleAnimationName && this.idleAnimationName) {
+        if (this.activeTimeline) this.instance.stop(this.activeTimeline);
+        this.instance.play(this.idleAnimationName);
+        this.activeTimeline = this.idleAnimationName;
+      }
+    } else if (this.activeTimeline) {
+      this.instance.stop(this.activeTimeline);
+      this.activeTimeline = "";
+    }
+
+    this.activeMotion = name;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    let x = 0, y = 0, rotate = 0, scale = 1;
+    const wave = Math.sin(episodeTime * 2.4);
+    if (name === "wake") {
+      const q = clamp(elapsed / 3);
+      y = 12 * (1 - q);
+      rotate = -1.8 * (1 - q);
+      scale = 0.985 + q * 0.015;
+    } else if (name === "wonder") {
+      rotate = wave * 2.2;
+      y = Math.sin(episodeTime * 3.2) * 2;
+    } else if (name === "walk" || name === "run") {
+      const speed = name === "run" ? 13 : 7;
+      const amplitude = name === "run" ? 9 : 4;
+      y = Math.abs(Math.sin(elapsed * speed)) * amplitude;
+      rotate = Math.sin(elapsed * speed / 2) * (name === "run" ? 2.4 : 1.1);
+      x = Math.min(78, Math.max(-78, (episodeTime - 50) * (name === "run" ? 3 : 1.2)));
+    } else if (name === "stumble") {
+      y = Math.abs(Math.sin(elapsed * 9)) * 13;
+      rotate = 7 + Math.sin(elapsed * 8) * 5;
+      x = 10;
+    } else if (name === "fall") {
+      const q = clamp(elapsed / 1.6);
+      y = 92 * q;
+      rotate = 82 * q;
+      scale = 1 - 0.035 * q;
+    } else if (name === "recover") {
+      const q = clamp(elapsed / 2.5);
+      y = 92 * (1 - q);
+      rotate = 82 * (1 - q);
+    } else if (name === "cheer") {
+      y = -Math.abs(Math.sin(episodeTime * 6)) * 15;
+      rotate = Math.sin(episodeTime * 4) * 2;
+    }
+    this.canvas.style.transformOrigin = "50% 72%";
+    this.canvas.style.transform = `translate3d(${x}px,${y}px,0) rotate(${rotate}deg) scale(${scale})`;
+  }
+
   resize() {
     this.instance?.resizeDrawingSurfaceToCanvas();
   }
@@ -173,6 +234,10 @@ export class RiveCharacter {
     this.inputMap.clear();
     this.blinkTrigger = null;
     this.activeStateMachine = "";
+    this.animationNames = [];
+    this.idleAnimationName = "";
+    this.activeTimeline = "";
+    this.canvas.style.transform = "";
     this.status = "destroyed";
   }
 }
