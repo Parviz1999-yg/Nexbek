@@ -218,6 +218,7 @@ export class PixiStage {
     const world = this.awakeningWorld;
     this.background.clear().rect(0, 0, 720, 1280).fill(0x08182f);
     world.root.visible = true;
+    world.root.alpha = Math.min(1, Math.max(0, (t - 15) / 1.2));
     world.halo.rotation = Math.sin(t * 0.65) * 0.035;
     world.halo.scale.set(1 + Math.sin(t * 1.15) * 0.025);
     world.core.alpha = 0.78 + (Math.sin(t * 2.1) + 1) * 0.11;
