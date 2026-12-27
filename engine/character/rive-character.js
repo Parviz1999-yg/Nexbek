@@ -29,7 +29,7 @@ export class RiveCharacter {
         settled = true;
         this.status = "asset-load-error";
         this.canvas.hidden = true;
-        if (this.fallbackCharacter) this.fallbackCharacter.visible = true;
+        if (this.fallbackCharacter) this.fallbackCharacter.visible = false;
         console.error("NEXBEK: Rive yuklash xatosi.", {
           asset: ENGINE_CONFIG.riveAsset,
           requestedArtboard: ENGINE_CONFIG.artboard,
@@ -89,6 +89,7 @@ export class RiveCharacter {
               this.instance.drawFrame?.();
             }
           });
+          this.instance.play(ENGINE_CONFIG.stateMachine);
           this.playState(this.requestedState);
           console.info("NEXBEK: Rive modeli muvaffaqiyatli ishga tushdi.");
           settled = true;
@@ -98,7 +99,7 @@ export class RiveCharacter {
         }
       };
 
-      this.canvas.hidden = false;
+      this.canvas.hidden = true;
       this.canvas.style.background = "transparent";
       this.canvas.style.backgroundColor = "transparent";
       const layout = window.rive.Layout && window.rive.Fit && window.rive.Alignment
@@ -111,7 +112,7 @@ export class RiveCharacter {
       this.instance = new window.rive.Rive({
         src: ENGINE_CONFIG.riveAsset,
         canvas: this.canvas,
-        autoplay: true,
+        autoplay: false,
         autoBind: true,
         artboard: ENGINE_CONFIG.artboard,
         stateMachine: ENGINE_CONFIG.stateMachine,
