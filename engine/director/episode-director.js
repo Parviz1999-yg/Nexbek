@@ -1,4 +1,4 @@
-import { ENGINE_CONFIG } from "../core/config.js?v=scene002";
+import { ENGINE_CONFIG } from "../core/config.js?v=scene003";
 
 export class EpisodeDirector {
   constructor({ stage, character, ui, episode }) {
@@ -83,7 +83,8 @@ export class EpisodeDirector {
     const state = cue.state || "idle";
     const stateElapsed = Math.max(0, this.time - cue.start);
     this.stage.setTime(this.time, this.sceneIndex, state, stateElapsed);
-    this.character?.playState(state);
+    if (this.character?.updateMotion) this.character.updateMotion(state, stateElapsed, this.time);
+    else this.character?.playState(state);
 
     this.ui.title.textContent = scene.title || scene.id;
     this.ui.subtitle.textContent = scene.subtitle || "";
