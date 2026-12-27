@@ -49,7 +49,11 @@
       "motionCues": [{ "start": 100, "end": 110, "state": "cheer" }]
     }
   ],
-  "character": { "asset": "character/model/nexbek.riv", "artboard": "NEXBEK", "stateMachine": "NEXBEK" },
+  "character": {
+    "asset": "character/model/nexbek.riv",
+    "artboard": "torso",
+    "stateMachine": "tajriba"
+  },
   "audio": { "nexbekVoice": null, "narratorVoice": null, "music": null, "sfx": [] },
   "status": "prototype"
 }
