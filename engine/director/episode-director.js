@@ -86,7 +86,8 @@ export class EpisodeDirector {
     this.character?.playState(state);
 
     this.ui.title.textContent = scene.title || scene.id;
-    this.ui.subtitle.textContent = scene.subtitle || "";\n    if (this.ui.voiceText) this.ui.voiceText.textContent = scene.narration || "Ovoz matni tayyorlanmoqda.";
+    this.ui.subtitle.textContent = scene.subtitle || "";
+    if (this.ui.voiceText) this.ui.voiceText.textContent = scene.narration || "Ovoz matni tayyorlanmoqda.";
     const whole = Math.floor(this.time);
     const minutes = String(Math.floor(whole / 60)).padStart(2, "0");
     const seconds = String(whole % 60).padStart(2, "0");
