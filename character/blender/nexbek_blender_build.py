@@ -1,0 +1,59 @@
+# NEXBEK 3D Character Builder v0.1
+# Blender 4.x: blender --background --python nexbek_blender_build.py
+import bpy
+from mathutils import Vector
+bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
+
+def mat(n,c,metal=0,rough=.3,em=None,power=0):
+ m=bpy.data.materials.new(n); m.diffuse_color=(*c,1); m.use_nodes=True
+ p=m.node_tree.nodes.get('Principled BSDF'); p.inputs['Base Color'].default_value=(*c,1); p.inputs['Metallic'].default_value=metal; p.inputs['Roughness'].default_value=rough
+ if em: p.inputs['Emission Color'].default_value=(*em,1); p.inputs['Emission Strength'].default_value=power
+ return m
+silver=mat('NEX Pearl Silver',(.68,.76,.86),.82,.22); white=mat('NEX Ceramic',(.88,.92,.98),.48,.2); dark=mat('NEX Graphite',(.035,.055,.085),.65,.28); blue=mat('NEX Cyan',(.015,.35,.95),.35,.18,(.01,.35,1),2.2); iris=mat('NEX Iris',(.005,.09,.42),.25,.16,(.005,.12,.5),.6); black=mat('NEX Pupil',(.002,.006,.015),.1,.08)
+def uv(n,loc,sc,ma):
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,location=loc); o=bpy.context.object; o.name=n; o.scale=sc; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(ma)
+ for f in o.data.polygons: f.use_smooth=True
+ return o
+def rod(n,a,b,r,ma):
+ a,b=Vector(a),Vector(b); d=b-a; bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=r,depth=d.length,location=(a+b)/2); o=bpy.context.object; o.name=n; o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); o.data.materials.append(ma); be=o.modifiers.new('Soft edges','BEVEL'); be.width=.04; be.segments=3; o.modifiers.new('Weighted normals','WEIGHTED_NORMAL'); return o
+ad=bpy.data.armatures.new('NEXBEK_RIG'); rig=bpy.data.objects.new('NEXBEK_RIG',ad); bpy.context.collection.objects.link(rig); bpy.context.view_layer.objects.active=rig; rig.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
+def bn(n,h,t,p=None):
+ b=ad.edit_bones.new(n); b.head=h; b.tail=t
+ if p: b.parent=ad.edit_bones[p]
+ return b
+bn('ROOT',(0,0,.1),(0,0,.55)); bn('HIPS',(0,0,1.55),(0,0,1.9),'ROOT'); bn('SPINE',(0,0,1.9),(0,0,2.55),'HIPS'); bn('CHEST',(0,0,2.55),(0,0,3.05),'SPINE'); bn('NECK',(0,0,3.05),(0,0,3.3),'CHEST'); bn('HEAD',(0,0,3.3),(0,0,4.25),'NECK')
+for s,g in [('L',-1),('R',1)]:
+ x=.48*g; bn('SHOULDER.'+s,(x*.7,0,2.9),(x,0,2.83),'CHEST'); bn('UPPER_ARM.'+s,(x,0,2.83),(x*1.55,0,2.3),'SHOULDER.'+s); bn('FOREARM.'+s,(x*1.55,0,2.3),(x*1.75,0,1.88),'UPPER_ARM.'+s); bn('HAND.'+s,(x*1.75,0,1.88),(x*1.78,-.02,1.62),'FOREARM.'+s)
+ for i in range(3):
+  xx=x*1.78+(i-1)*.085; bn(f'FINGER{i+1}.{s}',(xx,-.02,1.68),(xx,-.04,1.48),'HAND.'+s)
+ hx=.27*g; bn('THIGH.'+s,(hx,0,1.55),(hx,0,.92),'HIPS'); bn('SHIN.'+s,(hx,0,.92),(hx,-.01,.34),'THIGH.'+s); bn('FOOT.'+s,(hx,-.01,.34),(hx,-.28,.18),'SHIN.'+s)
+bpy.ops.object.mode_set(mode='OBJECT'); rig.show_in_front=True; rig.display_type='WIRE'
+def attach(o,b):
+ w=o.matrix_world.copy(); o.parent=rig; o.parent_type='BONE'; o.parent_bone=b; o.matrix_world=w
+parts=[(uv('Torso shell',(0,0,2.48),(.62,.39,.72),silver),'CHEST'),(uv('Pelvis',(0,0,1.72),(.48,.34,.34),white),'HIPS'),(uv('Neck swivel',(0,0,3.13),(.23,.23,.2),dark),'NECK'),(uv('Head shell',(0,0,3.78),(.82,.58,.78),white),'HEAD'),(uv('Crown light',(0,-.48,4.42),(.22,.055,.1),blue),'HEAD')]
+for s,x in [('L',-.34),('R',.34)]:
+ for n,loc,sc,ma in [('Eye socket',(x,-.505,3.86),(.255,.105,.31),dark),('Eye white',(x,-.585,3.86),(.205,.07,.25),white),('Iris',(x,-.648,3.86),(.135,.045,.17),iris),('Pupil',(x,-.684,3.86),(.075,.028,.105),black),('Glint',(x-.035,-.711,3.925),(.032,.018,.04),white)]: parts.append((uv(n+'.'+s,loc,sc,ma),'HEAD'))
+ parts.append((rod('Brow.'+s,(x-.16,-.57,4.18),(x+.16,-.57,4.22),.045,dark),'HEAD'))
+parts += [(uv('Mouth panel',(0,-.585,3.48),(.22,.045,.1),dark),'HEAD'),(uv('Smile insert',(0,-.626,3.49),(.13,.018,.035),blue),'HEAD')]
+for s,x in [('L',-.83),('R',.83)]: parts += [(uv('Audio module.'+s,(x,0,3.8),(.16,.28,.32),silver),'HEAD'),(uv('Audio ring.'+s,(x,-.02,3.8),(.09,.29,.20),blue),'HEAD')]
+parts += [(uv('NEX badge plate',(0,-.395,2.65),(.34,.055,.19),dark),'CHEST'),(uv('NEX badge glow',(0,-.448,2.65),(.27,.025,.12),blue),'CHEST')]
+for s,g in [('L',-1),('R',1)]:
+ x=.48*g; hx=.27*g
+ parts += [(uv('Shoulder armor.'+s,(x,0,2.84),(.27,.31,.27),white),'SHOULDER.'+s),(rod('Upper arm.'+s,(x,0,2.78),(x*1.55,0,2.34),.17,silver),'UPPER_ARM.'+s),(uv('Elbow.'+s,(x*1.55,0,2.3),(.16,.17,.16),dark),'FOREARM.'+s),(rod('Forearm.'+s,(x*1.55,0,2.25),(x*1.75,0,1.9),.16,white),'FOREARM.'+s),(uv('Palm.'+s,(x*1.78,-.02,1.72),(.17,.12,.18),silver),'HAND.'+s),(uv('Hip joint.'+s,(hx,0,1.52),(.19,.2,.2),dark),'THIGH.'+s),(rod('Thigh.'+s,(hx,0,1.48),(hx,0,.96),.2,silver),'THIGH.'+s),(uv('Knee.'+s,(hx,-.13,.91),(.21,.12,.18),white),'SHIN.'+s),(rod('Shin.'+s,(hx,0,.86),(hx,-.01,.34),.17,white),'SHIN.'+s),(uv('Boot.'+s,(hx,-.16,.2),(.24,.39,.19),silver),'FOOT.'+s),(uv('Boot light.'+s,(hx,-.48,.19),(.18,.035,.045),blue),'FOOT.'+s)]
+ for i in range(3):
+  xx=x*1.78+(i-1)*.085; parts.append((rod(f'Finger{i+1}.'+s,(xx,-.02,1.66),(xx,-.05,1.49),.035,white),'FINGER'+str(i+1)+'.'+s))
+for o,b in parts: attach(o,b)
+for prop,desc in [('Blink','0 open, 1 closed'),('Smile','0 neutral, 1 full smile'),('Look_X','horizontal eye aim'),('Look_Y','vertical eye aim'),('Emotion','0 calm, 1 joy, 2 surprise, 3 sad, 4 pain')]:
+ rig[prop]=0.0; rig.id_properties_ui(prop).update(description=desc,min=0.0,max=4.0 if prop=='Emotion' else 1.0)
+bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,0)); floor=bpy.context.object; floor.name='Studio Floor'; floor.data.materials.append(mat('Studio Grey',(.22,.25,.3),.1,.6))
+bpy.ops.object.camera_add(location=(5,-10,4.2)); cam=bpy.context.object; cam.name='NEXBEK_Camera'; cam.rotation_euler=(Vector((0,0,2.2))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=55; bpy.context.scene.camera=cam
+for n,loc,power,size in [('Key',(4,-5,7),1100,5),('Fill',(-4,-3,4),800,4),('Rim',(1,4,6),1400,3)]:
+ bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.name=n; l.data.energy=power; l.data.shape='DISK'; l.data.size=size; l.rotation_euler=(Vector((0,0,2.3))-l.location).to_track_quat('-Z','Y').to_euler()
+sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE_NEXT'; sc.eevee.taa_render_samples=64; sc.render.resolution_x=1080; sc.render.resolution_y=1080; sc.render.resolution_percentage=100; sc.world.color=(.22,.22,.22)
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_1.blend')
+bpy.ops.object.select_all(action='DESELECT')
+for o in sc.objects:
+ if o==rig or o.parent==rig: o.select_set(True)
+bpy.context.view_layer.objects.active=rig
+bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v0_1.fbx',use_selection=True,add_leaf_bones=False,bake_anim=False)
+print('NEXBEK_BUILD_OK',len(sc.objects),len(ad.bones))
