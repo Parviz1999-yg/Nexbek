@@ -1,6 +1,6 @@
 import { Application, Container, Graphics } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.mjs";
 import { ENGINE_CONFIG } from "../core/config.js?v=scene002";
-import { createNexbekCharacter } from "../character/nexbek-vector.js?v=vector003";
+import { createNexbekCharacter } from "../character/nexbek-vector.js?v=vector004";
 
 function createDigitalWorld() {
   const root = new Container();
