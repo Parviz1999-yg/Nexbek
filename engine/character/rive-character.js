@@ -46,8 +46,6 @@ export class RiveCharacter {
 
       const initializeLoadedFile = () => {
         if (settled) return;
-        settled = true;
-
         try {
           this.instance.resizeDrawingSurfaceToCanvas();
 
@@ -83,6 +81,7 @@ export class RiveCharacter {
           this.status = "loaded";
           this.playState(this.requestedState);
           console.info("NEXBEK: Rive modeli muvaffaqiyatli ishga tushdi.");
+          settled = true;
           resolve(true);
         } catch (error) {
           fail(error);
