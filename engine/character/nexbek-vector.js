@@ -175,5 +175,5 @@ export function createNexbekCharacter() {
     }
   }
 
-  return { root, update };
+  return { root, update, updateMotion: update };
 }
