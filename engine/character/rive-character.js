@@ -28,53 +28,108 @@ export class RiveCharacter {
         return;
       }
 
-      try {
-        this.instance = new window.rive.Rive({
+      let settled = false;
+      let retriedWithoutNamedArtboard = false;
+
+      const fail = (error) => {
+        if (settled) return;
+        settled = true;
+        this.status = "asset-load-error";
+        console.error("NEXBEK: Rive fayli yuklanmadi.", {
+          asset: ENGINE_CONFIG.riveAsset,
+          requestedArtboard: ENGINE_CONFIG.artboard,
+          requestedStateMachine: ENGINE_CONFIG.stateMachine,
+          error
+        });
+        resolve(false);
+      };
+
+      const initializeLoadedFile = () => {
+        if (settled) return;
+        settled = true;
+
+        try {
+          this.instance.resizeDrawingSurfaceToCanvas();
+
+          const contents = this.instance.contents;
+          console.info("NEXBEK: Rive fayli yuklandi.", {
+            activeArtboard: this.instance.activeArtboard,
+            artboards: contents?.artboards?.map((item) => ({
+              name: item.name,
+              stateMachines: item.stateMachines?.map((machine) => machine.name)
+            })) || []
+          });
+
+          // View Model Trigger: Rive Editor'dagi "blink" xususiyati.
+          const viewModel = this.instance.viewModelInstance;
+          if (viewModel) {
+            try {
+              this.blinkTrigger = viewModel.trigger("blink");
+              if (this.blinkTrigger) this.startBlinkLoop();
+              else console.warn('NEXBEK: View Model ichida "blink" Trigger topilmadi.');
+            } catch (error) {
+              console.warn('NEXBEK: "blink" Trigger ulanmadi:', error);
+            }
+          } else {
+            console.warn("NEXBEK: View Model Instance topilmadi; blink avtomatik ishlamaydi.");
+          }
+
+          this.inputs = this.instance.stateMachineInputs?.(ENGINE_CONFIG.stateMachine) || [];
+          this.inputMap = new Map(this.inputs.map((input) => [input.name, input]));
+          console.info("NEXBEK: State Machine inputlari:", [...this.inputMap.keys()]);
+
+          this.canvas.hidden = false;
+          if (this.fallbackCharacter) this.fallbackCharacter.visible = false;
+          this.status = "loaded";
+          this.playState(this.requestedState);
+          console.info("NEXBEK: Rive modeli muvaffaqiyatli ishga tushdi.");
+          resolve(true);
+        } catch (error) {
+          fail(error);
+        }
+      };
+
+      const createInstance = (useNamedArtboard) => {
+        const options = {
           src: ENGINE_CONFIG.riveAsset,
           canvas: this.canvas,
           autoplay: true,
           autoBind: true,
-          artboard: ENGINE_CONFIG.artboard,
           stateMachine: ENGINE_CONFIG.stateMachine,
-          onLoad: () => {
-            this.instance.resizeDrawingSurfaceToCanvas();
-
-            // View Model Trigger: Rive Editor'dagi "blink" xususiyati.
-            const viewModel = this.instance.viewModelInstance;
-            if (viewModel) {
-              try {
-                this.blinkTrigger = viewModel.trigger("blink");
-                if (this.blinkTrigger) this.startBlinkLoop();
-                else console.warn('NEXBEK: View Model ichida "blink" Trigger topilmadi.');
-              } catch (error) {
-                console.warn('NEXBEK: "blink" Trigger ulanmadi:', error);
-              }
-            } else {
-              console.warn("NEXBEK: avtomatik bog‘langan View Model Instance topilmadi. Rive eksportida Export Instance tekshirilsin.");
-            }
-
-            // Eski State Machine inputlari boshqa harakatlar uchun saqlanadi.
-            this.inputs = this.instance.stateMachineInputs?.(ENGINE_CONFIG.stateMachine) || [];
-            this.inputMap = new Map(this.inputs.map((input) => [input.name, input]));
-
-            this.canvas.hidden = false;
-            if (this.fallbackCharacter) this.fallbackCharacter.visible = false;
-            this.status = "loaded";
-            this.playState(this.requestedState);
-            console.info("NEXBEK: Rive modeli muvaffaqiyatli yuklandi.");
-            resolve(true);
-          },
+          onLoad: initializeLoadedFile,
           onLoadError: (error) => {
-            this.status = "asset-load-error";
-            console.error("NEXBEK: .riv faylini Rive runtime o‘qiy olmadi:", error);
-            resolve(false);
+            // Birinchi urinishda nomlangan artboard ishlamasa, faylning default/first artboardini sinaymiz.
+            if (useNamedArtboard && !retriedWithoutNamedArtboard && !settled) {
+              retriedWithoutNamedArtboard = true;
+              console.warn(
+                'NEXBEK: "' + ENGINE_CONFIG.artboard +
+                '" Artboard nomi bilan yuklash amalga oshmadi. Default Artboard sinab ko‘rilmoqda.',
+                error
+              );
+              this.instance?.cleanup?.();
+              this.instance = null;
+              createInstance(false);
+              return;
+            }
+            fail(error);
           }
-        });
-      } catch (error) {
-        this.status = "initialization-error";
-        console.error("NEXBEK: Rive ishga tushmadi:", error);
-        resolve(false);
-      }
+        };
+
+        if (useNamedArtboard) options.artboard = ENGINE_CONFIG.artboard;
+
+        try {
+          this.instance = new window.rive.Rive(options);
+        } catch (error) {
+          if (useNamedArtboard && !retriedWithoutNamedArtboard) {
+            retriedWithoutNamedArtboard = true;
+            createInstance(false);
+          } else {
+            fail(error);
+          }
+        }
+      };
+
+      createInstance(true);
     });
   }
 
@@ -86,7 +141,7 @@ export class RiveCharacter {
         if (this.status === "loaded" && this.blinkTrigger) {
           this.blinkTrigger.trigger();
         }
-        scheduleNextBlink();
+        if (this.status === "loaded") scheduleNextBlink();
       }, delay);
     };
     scheduleNextBlink();
@@ -127,5 +182,6 @@ export class RiveCharacter {
     this.inputs = [];
     this.inputMap.clear();
     this.blinkTrigger = null;
+    this.status = "destroyed";
   }
 }
