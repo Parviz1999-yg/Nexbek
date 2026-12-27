@@ -1,5 +1,5 @@
 import { Application, Container, Graphics } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.mjs";
-import { ENGINE_CONFIG, COLORS } from "../core/config.js";
+import { ENGINE_CONFIG, COLORS } from "../core/config.js?v=scene001";
 
 const part = (x, y, w, h, r = 16) => {
   const graphic = new Graphics();
