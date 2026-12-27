@@ -1,4 +1,4 @@
-import { ENGINE_CONFIG } from "../core/config.js?v=scene001";
+import { ENGINE_CONFIG } from "../core/config.js?v=scene002";
 
 const TRIGGERS = new Set(["wake", "stumble", "fall", "recover", "cheer"]);
 const BOOL_INPUTS = { walk: "isMoving", run: "isRunning", talk: "isTalking" };
