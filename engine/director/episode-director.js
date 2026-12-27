@@ -1,4 +1,4 @@
-import { ENGINE_CONFIG } from "../core/config.js";
+import { ENGINE_CONFIG } from "../core/config.js?v=scene001";
 
 export class EpisodeDirector {
   constructor({ stage, character, ui, episode }) {
