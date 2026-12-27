@@ -64,7 +64,7 @@ export class NexbekVectorCharacter {
   }
 
   setOffset(pixels) {
-    this.offset = Number(pixels) || 0;
+    this.offset = (Number(pixels) || 0) * (500 / 720);
   }
 
   updateMotion(state = "idle", elapsed = 0, episodeTime = 0) {
