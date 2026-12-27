@@ -14,7 +14,7 @@ main{max-width:900px;margin:auto;padding:12px}
 .sublogo{font-size:10px;letter-spacing:.1em;color:#52658e}
 .tag{font-size:11px;color:#52658e;text-align:right}
 .stage{position:relative;width:min(100%,540px);margin:auto;aspect-ratio:9/16;overflow:hidden;border:4px solid #fff;border-radius:24px;background:#101a36;box-shadow:0 14px 40px #0007}
-.loading-screen{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:10%;background:radial-gradient(circle at 50% 42%,#173d69 0%,#0a1834 58%,#071126 100%);color:#effaff;text-align:center;transition:opacity .45s ease,visibility .45s ease}.loading-screen.done{opacity:0;visibility:hidden}.loading-mark{font-size:clamp(25px,7vw,38px);font-weight:1000;letter-spacing:.16em;color:#a9f4ff;text-shadow:0 0 22px #31cfff88}.loading-caption{font-size:13px;line-height:1.4;color:#c5e8f7;min-height:20px}.loading-track{width:100%;max-width:280px;height:9px;border-radius:99px;background:#263e63;overflow:hidden;box-shadow:0 0 0 1px #75dfff55}.loading-fill{height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,#35c8ed,#a6f7ff,#ffe58c);transition:width .25s ease}.loading-percent{font-size:13px;font-weight:900;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:#f6fcff}.pixi-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+.loading-screen{position:absolute;z-index:10;inset:0;pointer-events:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:10%;background:radial-gradient(circle at 50% 42%,#173d69 0%,#0a1834 58%,#071126 100%);color:#effaff;text-align:center;transition:opacity .45s ease,visibility .45s ease}.loading-screen.done{opacity:0;visibility:hidden}.loading-mark{font-size:clamp(25px,7vw,38px);font-weight:1000;letter-spacing:.16em;color:#a9f4ff;text-shadow:0 0 22px #31cfff88}.loading-caption{font-size:13px;line-height:1.4;color:#c5e8f7;min-height:20px}.loading-track{width:100%;max-width:280px;height:9px;border-radius:99px;background:#263e63;overflow:hidden;box-shadow:0 0 0 1px #75dfff55}.loading-fill{height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,#35c8ed,#a6f7ff,#ffe58c);transition:width .25s ease}.loading-percent{font-size:13px;font-weight:900;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:#f6fcff}.pixi-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
 .nexbek-character-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
 .nexbek-character-layer svg{display:block;width:100%;height:100%;overflow:visible}
 @media(prefers-reduced-motion:reduce){}
@@ -74,6 +74,8 @@ import { PixiStage } from "./engine/renderer/pixi-stage.js?v=loading001";
 import { EpisodeDirector } from "./engine/director/episode-director.js?v=scene003";
 
 const $ = (id) => document.getElementById(id);
+const loadingStartedAt = performance.now();
+const MIN_LOADING_MS = 1800;
 const stage = new PixiStage($("stage"));
 const loading = { screen: $("loadingScreen"), caption: $("loadingCaption"), fill: $("loadingFill"), percent: $("loadingPercent") };
 function setLoadingProgress(value, label) {
@@ -118,7 +120,8 @@ try {
   $("engineStatus").textContent = "Mustaqil NEXBEK vektor modeli yuklandi; animatsiya va sahna PixiJS tomonidan boshqariladi.";
   ui.status.textContent = "1-sahna jonli ijroda";
   setLoadingProgress(100, "NEXBEK tayyor — sahna boshlanmoqda");
-  requestAnimationFrame(() => loading.screen.classList.add("done"));
+  const remainingLoadingTime = Math.max(0, MIN_LOADING_MS - (performance.now() - loadingStartedAt));
+  window.setTimeout(() => loading.screen.classList.add("done"), remainingLoadingTime);
   director.play();
 } catch (error) {
   console.error("NEXBEK engine init failed:", error);
