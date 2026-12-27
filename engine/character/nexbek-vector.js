@@ -33,7 +33,7 @@ export class NexbekVectorCharacter {
     const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
     if (parsed.querySelector("parsererror")) throw new Error("NEXBEK SVG source is invalid.");
     const svg = document.importNode(parsed.documentElement, true);
-    svg.setAttribute("viewBox", "200 80 500 890");
+    svg.setAttribute("viewBox", "112.5 -64 675 1200");
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
     svg.setAttribute("width", "100%");
     svg.setAttribute("height", "100%");
@@ -64,7 +64,7 @@ export class NexbekVectorCharacter {
   }
 
   setOffset(pixels) {
-    this.offset = (Number(pixels) || 0) * (500 / 720);
+    this.offset = (Number(pixels) || 0) * (675 / 720);
   }
 
   updateMotion(state = "idle", elapsed = 0, episodeTime = 0) {
