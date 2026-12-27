@@ -119,7 +119,8 @@ try {
     ? "Rive personaj modeli yuklandi."
     : "Rive modeli yuklanmadi. Xavfsiz PixiJS zaxira modeli ko‘rsatildi; brauzer konsolidagi xatoni tekshiring.";
   $("loadingScreen").classList.add("is-hidden");
-  ui.status.textContent = "Tayyor";
+  ui.status.textContent = "1-sahna jonli ijroda";
+  director.play();
 } catch (error) {
   console.error("NEXBEK engine init failed:", error);
   $("engineStatus").textContent = "Dvigatel yuklanmadi. Internet aloqasi va brauzer konsolini tekshiring.";
