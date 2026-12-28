@@ -23,25 +23,25 @@ jobs:
           mkdir -p build/nexbek
           cd build/nexbek
           blender --background --python "$GITHUB_WORKSPACE/character/blender/nexbek_blender_build.py" 2>&1 | tee build.log
-          test -s NEXBEK_Rig_v0_7.blend
-          test -s NEXBEK_Rig_v0_7.fbx
-          test -s NEXBEK_Preview_v0_7.png
-          test -s NEXBEK_Facial_Rig_Animation_v0_7.mp4
-          test -s NEXBEK_Walk_Turn_Test_v0_7.mp4
-          test -s NEXBEK_Facial_Rig_Test_v0_7.png
+          test -s NEXBEK_Rig_v0_8.blend
+          test -s NEXBEK_Rig_v0_8.fbx
+          test -s NEXBEK_Preview_v0_8.png
+          test -s NEXBEK_Facial_Rig_Animation_v0_8.mp4
+          test -s NEXBEK_Walk_Turn_Test_v0_8.mp4
+          test -s NEXBEK_Facial_Rig_Test_v0_8.png
           grep -q 'NEXBEK_RIG_QA_OK' build.log
           grep -q 'NEXBEK_WALK_TURN_QA_OK' build.log
       - name: Upload Blender assets
         uses: actions/upload-artifact@v4
         with:
-          name: NEXBEK-3D-assets-v0.7
+          name: NEXBEK-3D-assets-v0.8
           path: |
-            build/nexbek/NEXBEK_Rig_v0_7.blend
-            build/nexbek/NEXBEK_Rig_v0_7.fbx
-            build/nexbek/NEXBEK_Preview_v0_7.png
-            build/nexbek/NEXBEK_Facial_Rig_Test_v0_7.png
-            build/nexbek/NEXBEK_Facial_Rig_Animation_v0_7.mp4
-            build/nexbek/NEXBEK_Walk_Turn_Test_v0_7.mp4
+            build/nexbek/NEXBEK_Rig_v0_8.blend
+            build/nexbek/NEXBEK_Rig_v0_8.fbx
+            build/nexbek/NEXBEK_Preview_v0_8.png
+            build/nexbek/NEXBEK_Facial_Rig_Test_v0_8.png
+            build/nexbek/NEXBEK_Facial_Rig_Animation_v0_8.mp4
+            build/nexbek/NEXBEK_Walk_Turn_Test_v0_8.mp4
           if-no-files-found: error
 
-# v0.7: alternating walk cycle and coordinated 90-degree turn; assert both QA markers.
+# v0.8: alternating walk cycle and coordinated 90-degree turn; assert both QA markers.
