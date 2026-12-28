@@ -32,3 +32,5 @@ jobs:
             build/nexbek/NEXBEK_Rig_v0_1.blend
             build/nexbek/NEXBEK_Rig_v0_1.fbx
           if-no-files-found: error
+
+# Re-run after Blender 4.0 engine compatibility fix.
