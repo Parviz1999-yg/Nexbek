@@ -1,4 +1,4 @@
-# NEXBEK 3D Character Builder v0.3
+# NEXBEK 3D Character Builder v0.4
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
 from mathutils import Vector
@@ -27,7 +27,18 @@ for s,g in [('L',-1),('R',1)]:
  for i in range(3):
   xx=x*1.78+(i-1)*.085; bn(f'FINGER{i+1}.{s}',(xx,-.02,1.68),(xx,-.04,1.48),'HAND.'+s)
  hx=.27*g; bn('THIGH.'+s,(hx,0,1.55),(hx,0,.92),'HIPS'); bn('SHIN.'+s,(hx,0,.92),(hx,-.01,.34),'THIGH.'+s); bn('FOOT.'+s,(hx,-.01,.34),(hx,-.28,.18),'SHIN.'+s)
+# Non-deforming animator controls for a first four-limb IK pass.
+for s,g in [('L',-1),('R',1)]:
+ x=.48*g; hx=.27*g
+ hand=bn('IK_HAND.'+s,(x*1.78,-.02,1.62),(x*1.78,-.02,1.86),'ROOT'); hand.use_deform=False
+ foot=bn('IK_FOOT.'+s,(hx,-.28,.18),(hx,-.52,.18),'ROOT'); foot.use_deform=False
 bpy.ops.object.mode_set(mode='OBJECT'); rig.show_in_front=True; rig.display_type='WIRE'
+# IK constraints: three-bone arm chains and two-bone leg chains.
+for s in ['L','R']:
+ arm_ik=rig.pose.bones['FOREARM.'+s].constraints.new('IK'); arm_ik.name='Arm IK.'+s; arm_ik.target=rig; arm_ik.subtarget='IK_HAND.'+s; arm_ik.chain_count=3; arm_ik.iterations=64; arm_ik.use_stretch=False
+ leg_ik=rig.pose.bones['SHIN.'+s].constraints.new('IK'); leg_ik.name='Leg IK.'+s; leg_ik.target=rig; leg_ik.subtarget='IK_FOOT.'+s; leg_ik.chain_count=2; leg_ik.iterations=64; leg_ik.use_stretch=False
+ rig.pose.bones['IK_HAND.'+s]['control_type']='hand_ik'
+ rig.pose.bones['IK_FOOT.'+s]['control_type']='foot_ik'
 def attach(o,b):
  w=o.matrix_world.copy(); o.parent=rig; o.parent_type='BONE'; o.parent_bone=b; o.matrix_world=w
 parts=[(uv('Torso shell',(0,0,2.48),(.62,.39,.72),silver),'CHEST'),(uv('Pelvis',(0,0,1.72),(.48,.34,.34),white),'HIPS'),(uv('Neck swivel',(0,0,3.13),(.23,.23,.2),dark),'NECK'),(uv('Head shell',(0,0,3.78),(.82,.58,.78),white),'HEAD'),(uv('Crown light',(0,-.48,4.42),(.22,.055,.1),blue),'HEAD')]
@@ -75,16 +86,16 @@ for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
     if pb: pb.rotation_mode='XYZ'
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
-sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_3.png'; sc.frame_set(1)
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_4.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 # Dedicated facial close-up: the body preview remains a separate full-character render.
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-7.2,4.05); cam.rotation_euler=(Vector((0,-.05,3.82))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=68
 rig['Blink']=0.0; rig['Smile']=0.75; rig['Look_X']=0.0; rig['Look_Y']=0.0; rig['Emotion']=1.0
-sc.render.filepath='NEXBEK_Facial_Rig_Test_v0_3.png'; sc.frame_set(1)
+sc.render.filepath='NEXBEK_Facial_Rig_Test_v0_4.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v0_3.mp4'
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v0_4.mp4'
 sc.render.fps=24; sc.frame_start=1; sc.frame_end=384; sc.eevee.taa_render_samples=16
 # Animate each facial custom property in a clearly separated 16-second test sequence.
 for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
@@ -101,13 +112,19 @@ for fr,val in [(1,0),(48,0),(156,1),(204,1),(216,0),(384,0)]:
 for fr,val in [(1,0),(48,0),(96,2),(144,2),(156,1),(204,1),(216,3),(264,3),(276,4),(324,4),(336,0),(384,0)]:
     rig['Emotion']=val; rig.keyframe_insert(data_path='["Emotion"]',frame=fr)
 if rig.animation_data and rig.animation_data.action:
-    rig.animation_data.action.name='NEXBEK_Facial_Controls_Test_v0_3_16s'
+    rig.animation_data.action.name='NEXBEK_Facial_Controls_Test_v0_4_16s'
 sc.frame_set(1)
-bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_3.blend')
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_4.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o==rig or o.parent==rig: o.select_set(True)
 bpy.context.view_layer.objects.active=rig
-bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v0_3.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
+bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v0_4.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
 bpy.ops.render.render(animation=True)
+# Fail the build if any of the four animator IK controls is missing.
+for s in ['L','R']:
+ assert rig.pose.bones['IK_HAND.'+s] is not None and rig.pose.bones['IK_FOOT.'+s] is not None
+ assert any(k.type=='IK' and k.subtarget=='IK_HAND.'+s for k in rig.pose.bones['FOREARM.'+s].constraints)
+ assert any(k.type=='IK' and k.subtarget=='IK_FOOT.'+s for k in rig.pose.bones['SHIN.'+s].constraints)
+print('NEXBEK_RIG_QA_OK', '4 limb IK targets and constraints')
 print('NEXBEK_BUILD_OK',len(sc.objects),len(ad.bones))
