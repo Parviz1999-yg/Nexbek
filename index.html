@@ -14,8 +14,9 @@ main{max-width:900px;margin:auto;padding:12px}
 .sublogo{font-size:10px;letter-spacing:.1em;color:#52658e}
 .tag{font-size:11px;color:#52658e;text-align:right}
 .stage{position:relative;width:min(100%,540px);margin:auto;aspect-ratio:9/16;overflow:hidden;border:4px solid #fff;border-radius:24px;background:#101a36;box-shadow:0 14px 40px #0007}
-.pixi-canvas,.rive-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pixi-canvas{z-index:1}.rive-canvas{z-index:2;pointer-events:none}.rive-canvas[hidden]{display:none}
+.loading-screen{position:absolute;z-index:10;inset:0;pointer-events:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:10%;background:radial-gradient(circle at 50% 42%,#173d69 0%,#0a1834 58%,#071126 100%);color:#effaff;text-align:center;transition:opacity .45s ease,visibility .45s ease}.loading-screen.done{opacity:0;visibility:hidden}.loading-mark{font-size:clamp(25px,7vw,38px);font-weight:1000;letter-spacing:.16em;color:#a9f4ff;text-shadow:0 0 22px #31cfff88}.loading-caption{font-size:13px;line-height:1.4;color:#c5e8f7;min-height:20px}.loading-track{width:100%;max-width:280px;height:9px;border-radius:99px;background:#263e63;overflow:hidden;box-shadow:0 0 0 1px #75dfff55}.loading-fill{height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,#35c8ed,#a6f7ff,#ffe58c);transition:width .25s ease}.loading-percent{font-size:13px;font-weight:900;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:#f6fcff}.pixi-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+.nexbek-character-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.nexbek-character-layer svg{display:block;width:100%;height:100%;overflow:visible}
 @media(prefers-reduced-motion:reduce){}
 .overlay{position:absolute;z-index:3;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:5%}
 .scene-title{align-self:flex-start;background:#ffffffdf;color:#202344;border:3px solid #202344;border-radius:15px;padding:7px 12px;font-weight:900;font-size:clamp(11px,2.5vw,16px);box-shadow:3px 4px 0 #20234455}
@@ -34,7 +35,7 @@ button.go{background:#18a7c9;color:#08213a}
 .voice p,.status p{margin:6px 0 0;font-size:14px;line-height:1.4;color:#32446f}
 .hint{width:min(100%,540px);margin:10px auto 18px;color:#586b93;font-size:12px;line-height:1.5}
 </style>
-<script src="https://unpkg.com/@rive-app/webgl2@2.61.0"></script>
+
 </head>
 <body>
 <main>
@@ -43,7 +44,12 @@ button.go{background:#18a7c9;color:#08213a}
   <div class="tag">1-EPIZOD · HYBRID ENGINE v0.5</div>
 </header>
 <section class="stage" id="stage">
-  <canvas id="rive-character" class="rive-canvas" hidden></canvas>
+  <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite">
+    <div class="loading-mark">NEXBEK ✦</div>
+    <div class="loading-caption" id="loadingCaption">Ishga tushirishga tayyorlanmoqda...</div>
+    <div class="loading-track"><div class="loading-fill" id="loadingFill"></div></div>
+    <div class="loading-percent" id="loadingPercent">0%</div>
+  </div>
   <div class="overlay">
     <div class="scene-title" id="sceneTitle">🌌 Raqamli olam</div>
     <div class="bubble" id="subtitle">Bir kuni, raqamli olamda...</div>
@@ -59,17 +65,25 @@ button.go{background:#18a7c9;color:#08213a}
 <section class="voice"><b>🎙 OVOZ YOZISH MATNI</b><p id="voiceText">Raqamli olamning sokin bag‘rida, kichik bir robot asta-sekin uyg‘ona boshladi.</p></section>
 <section class="status">
   <b>ISHCHI HOLAT</b>
-  <p id="engineStatus">Raqamli olam sahnasi tayyorlanmoqda; Rive personaj modeli ulanmoqda.</p>
+  <p id="engineStatus">Mustaqil NEXBEK personaji va sahna dvigateli yuklanmoqda.</p>
 </section>
-<p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. NEXBEK Rive modeli sahnaga shaffof qatlam sifatida ulanadi; fon va yorug‘lik PixiJS tomonidan chiziladi. Ovoz alohida yoziladi.</p>
+<p class="hint">Telefonni vertikal tuting va ekran yozuvini yoqing. NEXBEK mustaqil qatlamli vektor personaj sifatida ishlaydi; personaj animatsiyasi va fon PixiJS tomonidan boshqariladi. Ovoz alohida yoziladi.</p>
 </main>
 <script type="module">
-import { PixiStage } from "./engine/renderer/pixi-stage.js?v=scene002";
-import { RiveCharacter } from "./engine/character/rive-character.js?v=scene004";
+import { PixiStage } from "./engine/renderer/pixi-stage.js?v=loading001";
 import { EpisodeDirector } from "./engine/director/episode-director.js?v=scene003";
 
 const $ = (id) => document.getElementById(id);
+const loadingStartedAt = performance.now();
+const MIN_LOADING_MS = 1800;
 const stage = new PixiStage($("stage"));
+const loading = { screen: $("loadingScreen"), caption: $("loadingCaption"), fill: $("loadingFill"), percent: $("loadingPercent") };
+function setLoadingProgress(value, label) {
+  const percent = Math.max(0, Math.min(100, Math.round(value)));
+  loading.fill.style.width = percent + "%";
+  loading.percent.textContent = percent + "%";
+  loading.caption.textContent = label;
+}
 const ui = {
   play: $("play"), status: $("status"), title: $("sceneTitle"),
   subtitle: $("subtitle"), time: $("time"), progress: $("progress"),
@@ -77,14 +91,14 @@ const ui = {
 };
 
 try {
+  setLoadingProgress(8, "Epizod ma’lumotlari yuklanmoqda...");
   const response = await fetch("./episodes/001-birinchi-uygonish/episode.json?v=scene002");
   if (!response.ok) throw new Error("Episode JSON could not be loaded: " + response.status);
   const episode = await response.json();
+  setLoadingProgress(18, "Epizod ma’lumotlari tayyor");
 
-  await stage.init();
-  const character = new RiveCharacter($("rive-character"), stage.character);
-  const loaded = await character.load();
-  const director = new EpisodeDirector({ stage, character, ui, episode });
+  await stage.init((value, label) => setLoadingProgress(value, label));
+  const director = new EpisodeDirector({ stage, character: stage.characterRig, ui, episode });
 
   episode.scenes.forEach((scene, index) => {
     const button = document.createElement("button");
@@ -101,16 +115,19 @@ try {
   $("restart").addEventListener("click", () => director.restart());
   $("back").addEventListener("click", () => director.seek(director.time - 5));
   $("forward").addEventListener("click", () => director.seek(director.time + 5));
-  window.addEventListener("resize", () => character.resize(), { passive: true });
 
   director.update();
-  $("engineStatus").textContent = loaded
-    ? "Rive personaj modeli yuklandi."
-    : "Rive modeli yuklanmadi. Brauzer konsolidagi Rive xatosi tekshirilishi kerak.";
+  $("engineStatus").textContent = "Mustaqil NEXBEK vektor modeli yuklandi; animatsiya va sahna PixiJS tomonidan boshqariladi.";
   ui.status.textContent = "1-sahna jonli ijroda";
+  setLoadingProgress(100, "NEXBEK tayyor — sahna boshlanmoqda");
+  const remainingLoadingTime = Math.max(0, MIN_LOADING_MS - (performance.now() - loadingStartedAt));
+  window.setTimeout(() => loading.screen.classList.add("done"), remainingLoadingTime);
   director.play();
 } catch (error) {
   console.error("NEXBEK engine init failed:", error);
+  loading.caption.textContent = "Yuklashda xatolik: " + (error?.message || "noma’lum xato");
+  loading.percent.textContent = "XATO";
+  loading.fill.style.background = "#ff6b75";
   $("engineStatus").textContent = "Dvigatel yuklanmadi. Internet aloqasi va brauzer konsolini tekshiring.";
   ui.status.textContent = "Xatolik";
 }
