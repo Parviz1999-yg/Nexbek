@@ -32,10 +32,11 @@ jobs:
         with:
           name: NEXBEK-3D-assets-v0.2
           path: |
-            build/nexbek/NEXBEK_Rig_v0_1.blend
-            build/nexbek/NEXBEK_Rig_v0_1.fbx
-            build/nexbek/NEXBEK_Preview_v0_1.png
-            build/nexbek/NEXBEK_Animation_Test_v0_1.mp4
+            build/nexbek/NEXBEK_Rig_v0_2.blend
+            build/nexbek/NEXBEK_Rig_v0_2.fbx
+            build/nexbek/NEXBEK_Preview_v0_2.png
+            build/nexbek/NEXBEK_Facial_Rig_Test_v0_2.png
+            build/nexbek/NEXBEK_Facial_Rig_Animation_v0_2.mp4
           if-no-files-found: error
 
 # Re-run after Blender 4.0 engine compatibility fix.
