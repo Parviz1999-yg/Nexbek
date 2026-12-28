@@ -72,33 +72,39 @@ for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
     if pb: pb.rotation_mode='XYZ'
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
-sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_1.png'; sc.frame_set(1)
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_2.png'; sc.frame_set(1)
+bpy.ops.render.render(write_still=True)
+# Dedicated facial close-up: the body preview remains a separate full-character render.
+sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
+cam.location=(0,-7.2,4.05); cam.rotation_euler=(Vector((0,-.05,3.82))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=68
+rig['Blink']=0.0; rig['Smile']=0.75; rig['Look_X']=0.0; rig['Look_Y']=0.0; rig['Emotion']=1.0
+sc.render.filepath='NEXBEK_Facial_Rig_Test_v0_2.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Animation_Test_v0_1.mp4'
-sc.render.fps=24; sc.frame_start=1; sc.frame_end=288; sc.eevee.taa_render_samples=16
-# Simple readable test: idle head movement plus alternating right-arm wave.
-for name in ['HEAD','UPPER_ARM.R','FOREARM.R','ROOT']:
-    pb=rig.pose.bones.get(name)
-    if pb:
-        pb.rotation_euler=(0,0,0); pb.keyframe_insert(data_path='rotation_euler',frame=1)
-head=rig.pose.bones.get('HEAD'); arm=rig.pose.bones.get('UPPER_ARM.R'); fore=rig.pose.bones.get('FOREARM.R')
-for fr,ang in [(1,0),(36,0.06),(72,-0.07),(108,0.06),(144,0),(288,0)]:
-    if head:
-        head.rotation_euler[1]=ang; head.keyframe_insert(data_path='rotation_euler',frame=fr)
-for fr,ang in [(1,0),(36,-0.25),(48,-0.9),(72,-0.25),(96,-0.9),(120,-0.25),(144,-0.9),(168,-0.25),(192,0),(288,0)]:
-    if arm:
-        arm.rotation_euler[1]=ang; arm.keyframe_insert(data_path='rotation_euler',frame=fr)
-    if fore:
-        fore.rotation_euler[1]=(-0.2 if ang else 0); fore.keyframe_insert(data_path='rotation_euler',frame=fr)
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v0_2.mp4'
+sc.render.fps=24; sc.frame_start=1; sc.frame_end=384; sc.eevee.taa_render_samples=16
+# Animate each facial custom property in a clearly separated 16-second test sequence.
+for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
+    rig[prop]=0.0
+    rig.keyframe_insert(data_path='["'+prop+'"]',frame=1)
+for fr,val in [(1,0),(48,0),(60,-1),(84,-1),(96,1),(120,1),(132,0),(384,0)]:
+    rig['Look_X']=val; rig.keyframe_insert(data_path='["Look_X"]',frame=fr)
+for fr,val in [(1,0),(132,0),(144,1),(168,1),(180,-1),(204,-1),(216,0),(384,0)]:
+    rig['Look_Y']=val; rig.keyframe_insert(data_path='["Look_Y"]',frame=fr)
+for fr,val in [(1,0),(228,0),(234,1),(240,1),(246,0),(276,0),(282,1),(288,1),(294,0),(384,0)]:
+    rig['Blink']=val; rig.keyframe_insert(data_path='["Blink"]',frame=fr)
+for fr,val in [(1,0),(48,0),(156,1),(204,1),(216,0),(384,0)]:
+    rig['Smile']=val; rig.keyframe_insert(data_path='["Smile"]',frame=fr)
+for fr,val in [(1,0),(48,0),(96,2),(144,2),(156,1),(204,1),(216,3),(264,3),(276,4),(324,4),(336,0),(384,0)]:
+    rig['Emotion']=val; rig.keyframe_insert(data_path='["Emotion"]',frame=fr)
 if rig.animation_data and rig.animation_data.action:
-    rig.animation_data.action.name='NEXBEK_Idle_and_Wave_Test_12s'
+    rig.animation_data.action.name='NEXBEK_Facial_Controls_Test_16s'
 sc.frame_set(1)
-bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_1.blend')
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_2.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o==rig or o.parent==rig: o.select_set(True)
 bpy.context.view_layer.objects.active=rig
-bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v0_1.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
+bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v0_2.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
 bpy.ops.render.render(animation=True)
 print('NEXBEK_BUILD_OK',len(sc.objects),len(ad.bones))
