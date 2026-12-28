@@ -21,7 +21,7 @@ def bn(n,h,t,p=None):
  b=ad.edit_bones.new(n); b.head=h; b.tail=t
  if p: b.parent=ad.edit_bones[p]
  return b
-bn('ROOT',(0,0,.1),(0,0,.55)); bn('HIPS',(0,0,1.55),(0,0,1.9),'ROOT'); bn('SPINE',(0,0,1.9),(0,0,2.55),'HIPS'); bn('CHEST',(0,0,2.55),(0,0,3.05),'SPINE'); bn('NECK',(0,0,3.05),(0,0,3.3),'CHEST'); bn('HEAD',(0,0,3.3),(0,0,4.25),'NECK')
+bn('ROOT',(0,0,.1),(0,0,.55)); bn('HIPS',(0,0,1.55),(0,0,1.9),'ROOT'); bn('SPINE',(0,0,1.9),(0,0,2.55),'HIPS'); bn('CHEST',(0,0,2.55),(0,0,3.05),'SPINE'); bn('NECK',(0,0,3.05),(0,0,3.3),'CHEST'); bn('HEAD',(0,0,3.3),(0,0,4.25),'NECK'); bn('EYE_CTRL.L',(-.34,-.65,3.86),(-.34,-.9,3.86),'HEAD'); bn('EYE_CTRL.R',(.34,-.65,3.86),(.34,-.9,3.86),'HEAD'); bn('BROW_CTRL.L',(-.34,-.57,4.18),(-.34,-.8,4.18),'HEAD'); bn('BROW_CTRL.R',(.34,-.57,4.18),(.34,-.8,4.18),'HEAD'); bn('MOUTH_CTRL',(0,-.585,3.48),(0,-.8,3.48),'HEAD')
 for s,g in [('L',-1),('R',1)]:
  x=.48*g; bn('SHOULDER.'+s,(x*.7,0,2.9),(x,0,2.83),'CHEST'); bn('UPPER_ARM.'+s,(x,0,2.83),(x*1.55,0,2.3),'SHOULDER.'+s); bn('FOREARM.'+s,(x*1.55,0,2.3),(x*1.75,0,1.88),'UPPER_ARM.'+s); bn('HAND.'+s,(x*1.75,0,1.88),(x*1.78,-.02,1.62),'FOREARM.'+s)
  for i in range(3):
@@ -32,9 +32,10 @@ def attach(o,b):
  w=o.matrix_world.copy(); o.parent=rig; o.parent_type='BONE'; o.parent_bone=b; o.matrix_world=w
 parts=[(uv('Torso shell',(0,0,2.48),(.62,.39,.72),silver),'CHEST'),(uv('Pelvis',(0,0,1.72),(.48,.34,.34),white),'HIPS'),(uv('Neck swivel',(0,0,3.13),(.23,.23,.2),dark),'NECK'),(uv('Head shell',(0,0,3.78),(.82,.58,.78),white),'HEAD'),(uv('Crown light',(0,-.48,4.42),(.22,.055,.1),blue),'HEAD')]
 for s,x in [('L',-.34),('R',.34)]:
- for n,loc,sc,ma in [('Eye socket',(x,-.505,3.86),(.255,.105,.31),dark),('Eye white',(x,-.585,3.86),(.205,.07,.25),white),('Iris',(x,-.648,3.86),(.135,.045,.17),iris),('Pupil',(x,-.684,3.86),(.075,.028,.105),black),('Glint',(x-.035,-.711,3.925),(.032,.018,.04),white)]: parts.append((uv(n+'.'+s,loc,sc,ma),'HEAD'))
- parts.append((rod('Brow.'+s,(x-.16,-.57,4.18),(x+.16,-.57,4.22),.045,dark),'HEAD'))
-parts += [(uv('Mouth panel',(0,-.585,3.48),(.22,.045,.1),dark),'HEAD'),(uv('Smile insert',(0,-.626,3.49),(.13,.018,.035),blue),'HEAD')]
+ for n,loc,sc,ma in [('Eye socket',(x,-.505,3.86),(.255,.105,.31),dark),('Eye white',(x,-.585,3.86),(.205,.07,.25),white)]: parts.append((uv(n+'.'+s,loc,sc,ma),'HEAD'))
+ for n,loc,sc,ma in [('Iris',(x,-.648,3.86),(.135,.045,.17),iris),('Pupil',(x,-.684,3.86),(.075,.028,.105),black),('Glint',(x-.035,-.711,3.925),(.032,.018,.04),white)]: parts.append((uv(n+'.'+s,loc,sc,ma),'EYE_CTRL.'+s))
+ parts.append((rod('Brow.'+s,(x-.16,-.57,4.18),(x+.16,-.57,4.22),.045,dark),'BROW_CTRL.'+s))
+parts += [(uv('Mouth panel',(0,-.585,3.48),(.22,.045,.1),dark),'HEAD'),(uv('Smile insert',(0,-.626,3.49),(.13,.018,.035),blue),'MOUTH_CTRL')]
 for s,x in [('L',-.83),('R',.83)]: parts += [(uv('Audio module.'+s,(x,0,3.8),(.16,.28,.32),silver),'HEAD'),(uv('Audio ring.'+s,(x,-.02,3.8),(.09,.29,.20),blue),'HEAD')]
 parts += [(uv('NEX badge plate',(0,-.395,2.65),(.34,.055,.19),dark),'CHEST'),(uv('NEX badge glow',(0,-.448,2.65),(.27,.025,.12),blue),'CHEST')]
 for s,g in [('L',-1),('R',1)]:
@@ -45,6 +46,20 @@ for s,g in [('L',-1),('R',1)]:
 for o,b in parts: attach(o,b)
 for prop,desc in [('Blink','0 open, 1 closed'),('Smile','0 neutral, 1 full smile'),('Look_X','horizontal eye aim'),('Look_Y','vertical eye aim'),('Emotion','0 calm, 1 joy, 2 surprise, 3 sad, 4 pain')]:
  rig[prop]=0.0; rig.id_properties_ui(prop).update(description=desc,min=0.0,max=4.0 if prop=='Emotion' else 1.0)
+# Facial controls: independent eye aim, blink compression, brow and mouth expression.
+def add_prop_driver(owner, data_path, index, prop, expression):
+    fc=owner.driver_add(data_path,index) if index is not None else owner.driver_add(data_path)
+    dr=fc.driver; dr.type='SCRIPTED'; v=dr.variables.new(); v.name='v'; v.type='SINGLE_PROP'; v.targets[0].id=rig; v.targets[0].data_path='["'+prop+'"]'; dr.expression=expression
+for side in ['L','R']:
+    eye=rig.pose.bones['EYE_CTRL.'+side]; eye.rotation_mode='XYZ'
+    add_prop_driver(eye,'rotation_euler',1,'Look_X','v*0.22')
+    add_prop_driver(eye,'rotation_euler',0,'Look_Y','v*0.18')
+    brow=rig.pose.bones['BROW_CTRL.'+side]; brow.rotation_mode='XYZ'
+    add_prop_driver(brow,'rotation_euler',1,'Emotion','(v-1.0)*0.035')
+    eye_white=bpy.data.objects.get('Eye white.'+side)
+    if eye_white: add_prop_driver(eye_white,'scale',2,'Blink','max(0.08,1.0-v*0.92)')
+smile_obj=bpy.data.objects.get('Smile insert')
+if smile_obj: add_prop_driver(smile_obj,'scale',2,'Smile','0.5+v*1.5')
 bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,0)); floor=bpy.context.object; floor.name='Studio Floor'; floor.data.materials.append(mat('Studio Grey',(.22,.25,.3),.1,.6))
 bpy.ops.object.camera_add(location=(5,-10,4.2)); cam=bpy.context.object; cam.name='NEXBEK_Camera'; cam.rotation_euler=(Vector((0,0,2.2))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=55; bpy.context.scene.camera=cam
 for n,loc,power,size in [('Key',(4,-5,7),1100,5),('Fill',(-4,-3,4),800,4),('Rim',(1,4,6),1400,3)]:
