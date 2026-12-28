@@ -1,4 +1,4 @@
-# NEXBEK 3D Character Builder v0.1
+# NEXBEK 3D Character Builder v0.3
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
 from mathutils import Vector
@@ -45,19 +45,22 @@ for s,g in [('L',-1),('R',1)]:
   xx=x*1.78+(i-1)*.085; parts.append((rod(f'Finger{i+1}.'+s,(xx,-.02,1.66),(xx,-.05,1.49),.035,white),'FINGER'+str(i+1)+'.'+s))
 for o,b in parts: attach(o,b)
 for prop,desc in [('Blink','0 open, 1 closed'),('Smile','0 neutral, 1 full smile'),('Look_X','horizontal eye aim'),('Look_Y','vertical eye aim'),('Emotion','0 calm, 1 joy, 2 surprise, 3 sad, 4 pain')]:
- rig[prop]=0.0; rig.id_properties_ui(prop).update(description=desc,min=0.0,max=4.0 if prop=='Emotion' else 1.0)
+ rig[prop]=0.0; rig.id_properties_ui(prop).update(description=desc,min=-1.0 if prop in ('Look_X','Look_Y') else 0.0,max=4.0 if prop=='Emotion' else 1.0)
 # Facial controls: independent eye aim, blink compression, brow and mouth expression.
 def add_prop_driver(owner, data_path, index, prop, expression):
     fc=owner.driver_add(data_path,index) if index is not None else owner.driver_add(data_path)
     dr=fc.driver; dr.type='SCRIPTED'; v=dr.variables.new(); v.name='v'; v.type='SINGLE_PROP'; v.targets[0].id=rig; v.targets[0].data_path='["'+prop+'"]'; dr.expression=expression
 for side in ['L','R']:
     eye=rig.pose.bones['EYE_CTRL.'+side]; eye.rotation_mode='XYZ'
-    add_prop_driver(eye,'rotation_euler',1,'Look_X','v*0.22')
-    add_prop_driver(eye,'rotation_euler',0,'Look_Y','v*0.18')
+    add_prop_driver(eye,'rotation_euler',2,'Look_X','v*0.42')
+    add_prop_driver(eye,'rotation_euler',0,'Look_Y','v*0.32')
     brow=rig.pose.bones['BROW_CTRL.'+side]; brow.rotation_mode='XYZ'
-    add_prop_driver(brow,'rotation_euler',1,'Emotion','(v-1.0)*0.035')
+    add_prop_driver(brow,'rotation_euler',2,'Emotion','(-0.16 if v==1 else (0.28 if v==2 else (-0.24 if v==3 else (0.34 if v>=4 else 0.0))))')
     eye_white=bpy.data.objects.get('Eye white.'+side)
-    if eye_white: add_prop_driver(eye_white,'scale',2,'Blink','max(0.08,1.0-v*0.92)')
+    if eye_white: add_prop_driver(eye_white,'scale',2,'Blink','max(0.015,1.0-v*0.985)')
+    for feature in ['Iris','Pupil','Glint']:
+        eye_feature=bpy.data.objects.get(feature+'.'+side)
+        if eye_feature: add_prop_driver(eye_feature,'scale',2,'Blink','max(0.015,1.0-v*0.985)')
 smile_obj=bpy.data.objects.get('Smile insert')
 if smile_obj: add_prop_driver(smile_obj,'scale',2,'Smile','0.5+v*1.5')
 bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,0)); floor=bpy.context.object; floor.name='Studio Floor'; floor.data.materials.append(mat('Studio Grey',(.22,.25,.3),.1,.6))
@@ -72,16 +75,16 @@ for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
     if pb: pb.rotation_mode='XYZ'
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
-sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_2.png'; sc.frame_set(1)
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_3.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 # Dedicated facial close-up: the body preview remains a separate full-character render.
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-7.2,4.05); cam.rotation_euler=(Vector((0,-.05,3.82))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=68
 rig['Blink']=0.0; rig['Smile']=0.75; rig['Look_X']=0.0; rig['Look_Y']=0.0; rig['Emotion']=1.0
-sc.render.filepath='NEXBEK_Facial_Rig_Test_v0_2.png'; sc.frame_set(1)
+sc.render.filepath='NEXBEK_Facial_Rig_Test_v0_3.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v0_2.mp4'
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v0_3.mp4'
 sc.render.fps=24; sc.frame_start=1; sc.frame_end=384; sc.eevee.taa_render_samples=16
 # Animate each facial custom property in a clearly separated 16-second test sequence.
 for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
@@ -98,9 +101,9 @@ for fr,val in [(1,0),(48,0),(156,1),(204,1),(216,0),(384,0)]:
 for fr,val in [(1,0),(48,0),(96,2),(144,2),(156,1),(204,1),(216,3),(264,3),(276,4),(324,4),(336,0),(384,0)]:
     rig['Emotion']=val; rig.keyframe_insert(data_path='["Emotion"]',frame=fr)
 if rig.animation_data and rig.animation_data.action:
-    rig.animation_data.action.name='NEXBEK_Facial_Controls_Test_16s'
+    rig.animation_data.action.name='NEXBEK_Facial_Controls_Test_v0_3_16s'
 sc.frame_set(1)
-bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_2.blend')
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_3.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o==rig or o.parent==rig: o.select_set(True)
