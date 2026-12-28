@@ -22,14 +22,15 @@ jobs:
           mkdir -p build/nexbek
           cd build/nexbek
           blender --background --python "$GITHUB_WORKSPACE/character/blender/nexbek_blender_build.py"
-          test -s NEXBEK_Rig_v0_1.blend
-          test -s NEXBEK_Rig_v0_1.fbx
-          test -s NEXBEK_Preview_v0_1.png
-          test -s NEXBEK_Animation_Test_v0_1.mp4
+          test -s NEXBEK_Rig_v0_2.blend
+          test -s NEXBEK_Rig_v0_2.fbx
+          test -s NEXBEK_Preview_v0_2.png
+          test -s NEXBEK_Facial_Rig_Animation_v0_2.mp4
+          test -s NEXBEK_Facial_Rig_Test_v0_2.png
       - name: Upload Blender assets
         uses: actions/upload-artifact@v4
         with:
-          name: NEXBEK-3D-assets-v0.1
+          name: NEXBEK-3D-assets-v0.2
           path: |
             build/nexbek/NEXBEK_Rig_v0_1.blend
             build/nexbek/NEXBEK_Rig_v0_1.fbx
