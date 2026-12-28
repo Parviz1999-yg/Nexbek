@@ -43,4 +43,4 @@ jobs:
             build/nexbek/NEXBEK_FullBody_IK_Test_v0_6.mp4
           if-no-files-found: error
 
-# v0.6: ensure the workflow revision with matching v0.6 artifact checks is used.
+# v0.6: workflow/artifact contract verified against builder outputs; retrigger on current branch head.
