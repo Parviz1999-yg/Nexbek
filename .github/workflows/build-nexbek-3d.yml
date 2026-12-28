@@ -19,6 +19,7 @@ jobs:
           blender --version
       - name: Build native 3D assets
         run: |
+          set -euxo pipefail
           mkdir -p build/nexbek
           cd build/nexbek
           blender --background --python "$GITHUB_WORKSPACE/character/blender/nexbek_blender_build.py" 2>&1 | tee build.log
@@ -40,4 +41,4 @@ jobs:
             build/nexbek/NEXBEK_Facial_Rig_Animation_v0_5.mp4
           if-no-files-found: error
 
-# Re-run after Blender 4.0 engine compatibility fix.
+# v0.5: ensure the workflow revision with matching v0.5 artifact checks is used.
