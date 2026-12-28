@@ -50,6 +50,35 @@ bpy.ops.object.camera_add(location=(5,-10,4.2)); cam=bpy.context.object; cam.nam
 for n,loc,power,size in [('Key',(4,-5,7),1100,5),('Fill',(-4,-3,4),800,4),('Rim',(1,4,6),1400,3)]:
  bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.name=n; l.data.energy=power; l.data.shape='DISK'; l.data.size=size; l.rotation_euler=(Vector((0,0,2.3))-l.location).to_track_quat('-Z','Y').to_euler()
 sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE'; sc.eevee.taa_render_samples=64; sc.render.resolution_x=1080; sc.render.resolution_y=1080; sc.render.resolution_percentage=100; sc.world.color=(.22,.22,.22)
+# --- Preview render and 12-second motion test ---
+# The current prototype uses rigid bone-parented parts; this tests articulation, not skin deformation.
+for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
+    pb=rig.pose.bones.get(name)
+    if pb: pb.rotation_mode='XYZ'
+sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
+cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_1.png'; sc.frame_set(1)
+bpy.ops.render.render(write_still=True)
+sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Animation_Test_v0_1.mp4'
+sc.render.fps=24; sc.frame_start=1; sc.frame_end=288; sc.eevee.taa_render_samples=16
+# Simple readable test: idle head movement plus alternating right-arm wave.
+for name in ['HEAD','UPPER_ARM.R','FOREARM.R','ROOT']:
+    pb=rig.pose.bones.get(name)
+    if pb:
+        pb.rotation_euler=(0,0,0); pb.keyframe_insert(data_path='rotation_euler',frame=1)
+head=rig.pose.bones.get('HEAD'); arm=rig.pose.bones.get('UPPER_ARM.R'); fore=rig.pose.bones.get('FOREARM.R')
+for fr,ang in [(1,0),(36,0.06),(72,-0.07),(108,0.06),(144,0),(288,0)]:
+    if head:
+        head.rotation_euler[1]=ang; head.keyframe_insert(data_path='rotation_euler',frame=fr)
+for fr,ang in [(1,0),(36,-0.25),(48,-0.9),(72,-0.25),(96,-0.9),(120,-0.25),(144,-0.9),(168,-0.25),(192,0),(288,0)]:
+    if arm:
+        arm.rotation_euler[1]=ang; arm.keyframe_insert(data_path='rotation_euler',frame=fr)
+    if fore:
+        fore.rotation_euler[1]=(-0.2 if ang else 0); fore.keyframe_insert(data_path='rotation_euler',frame=fr)
+if rig.animation_data and rig.animation_data.action:
+    rig.animation_data.action.name='NEXBEK_Idle_and_Wave_Test_12s'
+sc.frame_set(1)
 bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_1.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
