@@ -49,7 +49,7 @@ bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,0)); floor=bpy.context.o
 bpy.ops.object.camera_add(location=(5,-10,4.2)); cam=bpy.context.object; cam.name='NEXBEK_Camera'; cam.rotation_euler=(Vector((0,0,2.2))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=55; bpy.context.scene.camera=cam
 for n,loc,power,size in [('Key',(4,-5,7),1100,5),('Fill',(-4,-3,4),800,4),('Rim',(1,4,6),1400,3)]:
  bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.name=n; l.data.energy=power; l.data.shape='DISK'; l.data.size=size; l.rotation_euler=(Vector((0,0,2.3))-l.location).to_track_quat('-Z','Y').to_euler()
-sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE_NEXT'; sc.eevee.taa_render_samples=64; sc.render.resolution_x=1080; sc.render.resolution_y=1080; sc.render.resolution_percentage=100; sc.world.color=(.22,.22,.22)
+sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE'; sc.eevee.taa_render_samples=64; sc.render.resolution_x=1080; sc.render.resolution_y=1080; sc.render.resolution_percentage=100; sc.world.color=(.22,.22,.22)
 bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_1.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
