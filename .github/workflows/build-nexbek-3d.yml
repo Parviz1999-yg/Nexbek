@@ -22,22 +22,22 @@ jobs:
           mkdir -p build/nexbek
           cd build/nexbek
           blender --background --python "$GITHUB_WORKSPACE/character/blender/nexbek_blender_build.py" 2>&1 | tee build.log
-          test -s NEXBEK_Rig_v0_4.blend
-          test -s NEXBEK_Rig_v0_4.fbx
-          test -s NEXBEK_Preview_v0_4.png
-          test -s NEXBEK_Facial_Rig_Animation_v0_4.mp4
-          test -s NEXBEK_Facial_Rig_Test_v0_4.png
+          test -s NEXBEK_Rig_v0_5.blend
+          test -s NEXBEK_Rig_v0_5.fbx
+          test -s NEXBEK_Preview_v0_5.png
+          test -s NEXBEK_Facial_Rig_Animation_v0_5.mp4
+          test -s NEXBEK_Facial_Rig_Test_v0_5.png
           grep -q 'NEXBEK_RIG_QA_OK' build.log
       - name: Upload Blender assets
         uses: actions/upload-artifact@v4
         with:
-          name: NEXBEK-3D-assets-v0.4
+          name: NEXBEK-3D-assets-v0.5
           path: |
-            build/nexbek/NEXBEK_Rig_v0_4.blend
-            build/nexbek/NEXBEK_Rig_v0_4.fbx
-            build/nexbek/NEXBEK_Preview_v0_4.png
-            build/nexbek/NEXBEK_Facial_Rig_Test_v0_4.png
-            build/nexbek/NEXBEK_Facial_Rig_Animation_v0_4.mp4
+            build/nexbek/NEXBEK_Rig_v0_5.blend
+            build/nexbek/NEXBEK_Rig_v0_5.fbx
+            build/nexbek/NEXBEK_Preview_v0_5.png
+            build/nexbek/NEXBEK_Facial_Rig_Test_v0_5.png
+            build/nexbek/NEXBEK_Facial_Rig_Animation_v0_5.mp4
           if-no-files-found: error
 
 # Re-run after Blender 4.0 engine compatibility fix.
