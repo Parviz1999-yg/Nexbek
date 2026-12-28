@@ -1,0 +1,34 @@
+name: Build NEXBEK 3D assets
+on:
+  push:
+    branches:
+      - feature/nexbek-real-3d-rig-v0-1
+    paths:
+      - 'character/blender/**'
+      - '.github/workflows/build-nexbek-3d.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Build native 3D assets
+        run: |
+          mkdir -p build/nexbek
+          cd build/nexbek
+          blender --background --python "$GITHUB_WORKSPACE/character/blender/nexbek_blender_build.py"
+          test -s NEXBEK_Rig_v0_1.blend
+          test -s NEXBEK_Rig_v0_1.fbx
+      - name: Upload Blender assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXBEK-3D-assets-v0.1
+          path: |
+            build/nexbek/NEXBEK_Rig_v0_1.blend
+            build/nexbek/NEXBEK_Rig_v0_1.fbx
+          if-no-files-found: error
