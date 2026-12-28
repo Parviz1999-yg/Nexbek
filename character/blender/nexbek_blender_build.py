@@ -1,4 +1,4 @@
-# NEXBEK 3D Character Builder v0.6
+# NEXBEK 3D Character Builder v0.7
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
 from mathutils import Vector
@@ -95,16 +95,16 @@ for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
     if pb: pb.rotation_mode='XYZ'
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
-sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_6.png'; sc.frame_set(1)
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v0_7.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 # Dedicated facial close-up: the body preview remains a separate full-character render.
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-7.2,4.05); cam.rotation_euler=(Vector((0,-.05,3.82))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=68
 rig['Blink']=0.0; rig['Smile']=0.75; rig['Look_X']=0.0; rig['Look_Y']=0.0; rig['Emotion']=1.0
-sc.render.filepath='NEXBEK_Facial_Rig_Test_v0_6.png'; sc.frame_set(1)
+sc.render.filepath='NEXBEK_Facial_Rig_Test_v0_7.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v0_6.mp4'
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v0_7.mp4'
 sc.render.fps=24; sc.frame_start=1; sc.frame_end=384; sc.eevee.taa_render_samples=16
 # Animate each facial custom property in a clearly separated 16-second test sequence.
 for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
@@ -124,23 +124,48 @@ for side,sign in [('L',-1),('R',1)]:
     hand=rig.pose.bones['IK_HAND.'+side]; foot=rig.pose.bones['IK_FOOT.'+side]
     for fr,offset in [(1,(0,0,0)),(48,(0,0,0)),(72,(0,-0.22,0.12)),(108,(0,-0.22,0.12)),(132,(0,0,0)),(384,(0,0,0))]:
         hand.location=offset; hand.keyframe_insert(data_path='location',frame=fr,group='IK hand controls')
-    for fr,offset in [(1,(0,0,0)),(144,(0,0,0)),(168,(0,-0.18,0.08)),(204,(0,-0.18,0.08)),(228,(0,0,0)),(384,(0,0,0))]:
-        foot.location=offset; foot.keyframe_insert(data_path='location',frame=fr,group='IK foot controls')
+    # Alternating walk cycle: distinct swing, lift, plant and push-off.
+    walk_keys=[(1,0.00,0.00),(12,0.18,0.12),(24,0.34,0.24),(36,0.18,0.10),
+               (48,0.00,0.00),(60,-0.18,0.12),(72,-0.34,0.24),(84,-0.18,0.10),
+               (96,0.00,0.00),(108,0.18,0.12),(120,0.34,0.24),(132,0.18,0.10),(144,0.00,0.00)]
+    for fr, fore_aft, lift in walk_keys:
+        foot.location=(0.0,fore_aft*sign,lift)
+        foot.keyframe_insert(data_path='location',frame=fr,group='Alternating walk cycle')
+    for fr,fore_aft,lift in [(144,0,0),(168,0.12,0.08),(192,-0.12,0.08),(216,0,0),(384,0,0)]:
+        foot.location=(0.0,fore_aft*sign,lift)
+        foot.keyframe_insert(data_path='location',frame=fr,group='Turn foot placement')
+
+# Coordinated 90-degree turn: head leads, chest follows, hips and root finish.
+for bone_name in ['ROOT','HIPS','CHEST','HEAD']:
+    rig.pose.bones[bone_name].rotation_mode='XYZ'
+turn_tracks={
+ 'HEAD':[(1,0.0),(144,0.0),(156,0.18),(180,0.30),(216,0.10),(240,0.0),(384,0.0)],
+ 'CHEST':[(1,0.0),(156,0.0),(168,0.10),(192,0.24),(216,0.12),(240,0.0),(384,0.0)],
+ 'HIPS':[(1,0.0),(168,0.0),(180,0.10),(204,0.28),(228,0.20),(252,0.0),(384,0.0)],
+ 'ROOT':[(1,0.0),(180,0.0),(192,0.18),(216,0.55),(240,1.15),(264,1.5708),(300,1.5708),(324,1.5708),(348,1.5708),(384,1.5708)]}
+for bone_name,keys in turn_tracks.items():
+    pb=rig.pose.bones[bone_name]
+    for fr,angle in keys:
+        pb.rotation_euler[2]=angle
+        pb.keyframe_insert(data_path='rotation_euler',index=2,frame=fr,group='Anticipation and body turn')
+for fr,z in [(1,0.0),(12,0.035),(24,0.065),(36,0.025),(48,0.0),(60,0.035),(72,0.065),(84,0.025),(96,0.0),(108,0.035),(120,0.065),(132,0.025),(144,0.0),(384,0.0)]:
+    rig.pose.bones['ROOT'].location.z=z
+    rig.pose.bones['ROOT'].keyframe_insert(data_path='location',index=2,frame=fr,group='Walk body bounce')
 if rig.animation_data and rig.animation_data.action:
-    rig.animation_data.action.name='NEXBEK_Facial_and_IK_Controls_Test_v0_6_16s'
+    rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v0_7_16s'
 sc.frame_set(1)
-bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_6.blend')
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v0_7.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o==rig or o.parent==rig: o.select_set(True)
 bpy.context.view_layer.objects.active=rig
-bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v0_6.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
+bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v0_7.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
 bpy.ops.render.render(animation=True)
 # Render a second, full-body pass so limb IK motion is visible and can be inspected.
 cam.location=(0,-11,3.45)
 cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=52
-sc.render.filepath='NEXBEK_FullBody_IK_Test_v0_6.mp4'
+sc.render.filepath='NEXBEK_Walk_Turn_Test_v0_7.mp4'
 sc.frame_set(1)
 bpy.ops.render.render(animation=True)
 # Fail the build if IK targets, pole targets, constraints, and evaluated limb motion exist.
@@ -160,4 +185,12 @@ leg_delta=max((rig.pose.bones['THIGH.'+side].matrix.translation-rest_pose['THIGH
 assert arm_delta > 0.01, 'Arm IK controls did not produce measurable limb motion'
 assert leg_delta > 0.01, 'Leg IK controls did not produce measurable limb motion'
 print('NEXBEK_RIG_QA_OK', '4 IK targets, 4 pole targets, evaluated arm and leg motion', round(arm_delta,4), round(leg_delta,4))
+sc.frame_set(24); bpy.context.view_layer.update()
+left_step=rig.pose.bones['IK_FOOT.L'].location.copy()
+right_step=rig.pose.bones['IK_FOOT.R'].location.copy()
+assert (left_step-right_step).length > 0.05, 'Alternating foot targets are not distinct'
+sc.frame_set(264); bpy.context.view_layer.update()
+root_turn=abs(rig.pose.bones['ROOT'].rotation_euler.z)
+assert root_turn > 1.4, 'Root did not reach intended 90-degree turn'
+print('NEXBEK_WALK_TURN_QA_OK',round((left_step-right_step).length,4),round(root_turn,4))
 print('NEXBEK_BUILD_OK',len(sc.objects),len(ad.bones))
