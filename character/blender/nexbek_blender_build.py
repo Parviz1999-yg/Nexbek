@@ -1,4 +1,4 @@
-# NEXBEK 3D Character Builder v1.2
+# NEXBEK 3D Character Builder v1.3.1
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
 from mathutils import Vector
@@ -177,13 +177,26 @@ for side,keys in post_turn_steps.items():
     for fr,swing in [(288,0.0),(300,0.16),(312,0.0),(324,-0.16),(336,0.0),(348,0.16),(360,0.0),(372,-0.16),(384,0.0)]:
         hand.location=(0.0,swing*(-1 if side=='L' else 1),0.0)
         hand.keyframe_insert(data_path='location',frame=fr,group='Post-turn counter-swing')
-# Track the root path with a constant camera offset; update view direction at each path sample.
-for fr,loc in [(1,(0.0,-11.0,3.45)),(72,(0.0,-11.72,3.45)),(144,(0.0,-12.44,3.45)),(192,(0.0,-12.92,3.45)),(216,(0.0,-12.92,3.45)),(240,(0.18,-12.92,3.45)),(264,(0.58,-12.92,3.45)),(288,(0.96,-12.92,3.45)),(336,(1.44,-12.92,3.45)),(384,(1.92,-12.92,3.45))]:
-    cam.location=loc
-    target=Vector((rig.location.x,rig.location.y,2.25))
-    cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
-    cam.keyframe_insert(data_path='location',frame=fr,group='Camera follow')
-    cam.keyframe_insert(data_path='rotation_euler',frame=fr,group='Camera follow')
+# v1.3.1 camera rig: parent the camera and its aim target to the character root.
+# This keeps NEXBEK centered through world-space translation AND yaw turns; no stale
+# world-space camera keyframes can drift away from the moving character.
+if cam.animation_data:
+    cam.animation_data_clear()
+cam.parent = rig
+cam.matrix_parent_inverse.identity()
+cam.location = (0.0, -11.0, 3.45)
+cam.rotation_euler = (0.0, 0.0, 0.0)
+track = bpy.data.objects.new('NEXBEK_Camera_Target', None)
+sc.collection.objects.link(track)
+track.parent = rig
+track.location = (0.0, 0.0, 2.25)
+track.empty_display_type = 'SPHERE'
+track.empty_display_size = 0.12
+constraint = cam.constraints.new(type='TRACK_TO')
+constraint.name = 'Keep NEXBEK framed'
+constraint.target = track
+constraint.track_axis = 'TRACK_NEGATIVE_Z'
+constraint.up_axis = 'UP_Y'
 if rig.animation_data and rig.animation_data.action:
     rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v1_3_16s'
 sc.frame_set(1)
@@ -198,7 +211,7 @@ bpy.ops.render.render(animation=True)
 cam.location=(0,-11,3.45)
 cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=52
-sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_3.mp4'
+sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_3_1.mp4'
 sc.frame_set(1)
 bpy.ops.render.render(animation=True)
 # Fail the build if IK targets, pole targets, constraints, and evaluated limb motion exist.
