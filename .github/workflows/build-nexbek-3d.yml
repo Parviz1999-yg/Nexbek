@@ -34,7 +34,7 @@ jobs:
       - name: Upload Blender assets
         uses: actions/upload-artifact@v4
         with:
-          name: NEXBEK-3D-assets-v1.2
+          name: NEXBEK-3D-assets-v1.3
           path: |
             build/nexbek/NEXBEK_Rig_v1_3.blend
             build/nexbek/NEXBEK_Rig_v1_3.fbx
@@ -44,4 +44,4 @@ jobs:
             build/nexbek/NEXBEK_Walk_Turn_Test_v1_3.mp4
           if-no-files-found: error
 
-# v1.2: world-space walk-turn-walk path with post-turn gait and root-travel QA.
+# v1.3: world-space walk-turn-walk path with post-turn gait and root-travel QA.
