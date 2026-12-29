@@ -1,4 +1,4 @@
-# NEXBEK 3D Character Builder v1.3.1
+# NEXBEK 3D Character Builder v1.3.2
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
 from mathutils import Vector
@@ -177,23 +177,25 @@ for side,keys in post_turn_steps.items():
     for fr,swing in [(288,0.0),(300,0.16),(312,0.0),(324,-0.16),(336,0.0),(348,0.16),(360,0.0),(372,-0.16),(384,0.0)]:
         hand.location=(0.0,swing*(-1 if side=='L' else 1),0.0)
         hand.keyframe_insert(data_path='location',frame=fr,group='Post-turn counter-swing')
-# v1.3.1 camera rig: parent the camera and its aim target to the character root.
-# This keeps NEXBEK centered through world-space translation AND yaw turns; no stale
-# world-space camera keyframes can drift away from the moving character.
+# v1.3.2 camera rig: follow root TRANSLATION only; do not inherit its yaw.
+# The camera must stay in world orientation so the character's 90-degree turn remains
+# visible. A child target tracks the root's center while the camera keeps a fixed offset.
 if cam.animation_data:
     cam.animation_data_clear()
-cam.parent = rig
-cam.matrix_parent_inverse.identity()
+cam.parent = None
 cam.location = (0.0, -11.0, 3.45)
-cam.rotation_euler = (0.0, 0.0, 0.0)
 track = bpy.data.objects.new('NEXBEK_Camera_Target', None)
 sc.collection.objects.link(track)
 track.parent = rig
 track.location = (0.0, 0.0, 2.25)
 track.empty_display_type = 'SPHERE'
 track.empty_display_size = 0.12
+follow = cam.constraints.new(type='COPY_LOCATION')
+follow.name = 'Follow NEXBEK root translation only'
+follow.target = rig
+follow.use_offset = True
 constraint = cam.constraints.new(type='TRACK_TO')
-constraint.name = 'Keep NEXBEK framed'
+constraint.name = 'Aim at NEXBEK without inheriting root yaw'
 constraint.target = track
 constraint.track_axis = 'TRACK_NEGATIVE_Z'
 constraint.up_axis = 'UP_Y'
