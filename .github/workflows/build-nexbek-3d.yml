@@ -27,21 +27,21 @@ jobs:
           test -s NEXBEK_Rig_v1_3.fbx
           test -s NEXBEK_Preview_v1_3.png
           test -s NEXBEK_Facial_Rig_Animation_v1_3.mp4
-          test -s NEXBEK_Walk_Turn_Test_v1_3.mp4
+          test -s NEXBEK_Walk_Turn_Test_v1_3_1.mp4
           test -s NEXBEK_Facial_Rig_Test_v1_3.png
           grep -q 'NEXBEK_RIG_QA_OK' build.log
           grep -q 'NEXBEK_WALK_TURN_QA_OK' build.log
       - name: Upload Blender assets
         uses: actions/upload-artifact@v4
         with:
-          name: NEXBEK-3D-assets-v1.3
+          name: NEXBEK-3D-assets-v1.3.1
           path: |
             build/nexbek/NEXBEK_Rig_v1_3.blend
             build/nexbek/NEXBEK_Rig_v1_3.fbx
             build/nexbek/NEXBEK_Preview_v1_3.png
             build/nexbek/NEXBEK_Facial_Rig_Test_v1_3.png
             build/nexbek/NEXBEK_Facial_Rig_Animation_v1_3.mp4
-            build/nexbek/NEXBEK_Walk_Turn_Test_v1_3.mp4
+            build/nexbek/NEXBEK_Walk_Turn_Test_v1_3_1.mp4
           if-no-files-found: error
 
-# v1.3: world-space walk-turn-walk path with post-turn gait and root-travel QA.
+# v1.3.1: root-parented camera tracking prevents character drift and clipping during world-space locomotion.
