@@ -382,3 +382,123 @@ world_up=rig.matrix_world.to_3x3() @ Vector((0,0,1))
 assert world_up.z > 0.999, 'Armature lost upright world orientation during turn'
 print('NEXBEK_WALK_TURN_QA_OK',round((left_step-right_step).length,4),round(root_turn,4),round(world_up.z,4),'root_travel',round(root_travel,4))
 print('NEXBEK_BUILD_OK',len(sc.objects),len(ad.bones))
+
+
+# --- First episode, scene 01: simple digital awakening ---
+# A deliberately restrained 15-second scene: one hero pose, subtle breathing,
+# head lift, eye blinks and a clean digital portal environment. No locomotion.
+def emission_material(name, color, strength):
+    material = bpy.data.materials.new(name)
+    material.diffuse_color = (*color, 1)
+    material.use_nodes = True
+    shader = material.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Base Color'].default_value = (*color, 1)
+    shader.inputs['Emission Color'].default_value = (*color, 1)
+    shader.inputs['Emission Strength'].default_value = strength
+    shader.inputs['Roughness'].default_value = 0.32
+    return material
+
+# Isolate a clean, short scene action from the locomotion QA action.
+rig.animation_data_create()
+rig.animation_data.action = bpy.data.actions.new('E01_S01_Digital_Awakening_Simple_v0_1')
+rig.location = (0.0, 0.0, 0.0)
+rig.rotation_euler = (0.0, 0.0, 0.0)
+for bone_name in ['ROOT', 'HEAD', 'CHEST']:
+    rig.pose.bones[bone_name].rotation_mode = 'XYZ'
+    rig.pose.bones[bone_name].rotation_euler = (0.0, 0.0, 0.0)
+    rig.pose.bones[bone_name].location = (0.0, 0.0, 0.0)
+for prop in ['Blink', 'Smile', 'Look_X', 'Look_Y', 'Emotion']:
+    rig[prop] = 0.0
+    rig.keyframe_insert(data_path='["'+prop+'"]', frame=1, group='Scene 01 facial performance')
+# Gentle breathing and a single curious head lift.
+for fr, value in [(1,0.0),(48,0.012),(96,0.0),(144,0.012),(192,0.0),(240,0.012),(288,0.0),(360,0.0)]:
+    rig.pose.bones['ROOT'].location.z = value
+    rig.pose.bones['ROOT'].keyframe_insert(data_path='location', index=2, frame=fr, group='Subtle breathing')
+for fr, angle in [(1,-0.12),(36,-0.12),(84,0.02),(132,0.05),(180,0.02),(240,0.0),(360,0.0)]:
+    rig.pose.bones['HEAD'].rotation_euler.y = angle
+    rig.pose.bones['HEAD'].keyframe_insert(data_path='rotation_euler', index=1, frame=fr, group='Curious head lift')
+for fr, value in [(1,0.0),(72,0.0),(78,1.0),(84,0.0),(168,0.0),(174,1.0),(180,0.0),(276,0.0),(282,1.0),(288,0.0),(360,0.0)]:
+    rig['Blink'] = value
+    rig.keyframe_insert(data_path='["Blink"]', frame=fr, group='Scene 01 facial performance')
+for fr, value in [(1,0.0),(96,0.0),(132,0.35),(216,0.35),(264,0.0),(360,0.0)]:
+    rig['Smile'] = value
+    rig.keyframe_insert(data_path='["Smile"]', frame=fr, group='Scene 01 facial performance')
+for fr, value in [(1,0.0),(72,0.0),(120,1.0),(192,1.0),(240,0.0),(360,0.0)]:
+    rig['Emotion'] = value
+    rig.keyframe_insert(data_path='["Emotion"]', frame=fr, group='Scene 01 facial performance')
+
+# Dark indigo stage, a single luminous platform and three simple portal rings.
+digital_floor = emission_material('E01 Digital Indigo', (0.012,0.025,0.09), 0.16)
+platform_mat = emission_material('E01 Platform Cyan', (0.015,0.28,0.52), 1.0)
+portal_mat = emission_material('E01 Portal Light', (0.015,0.42,0.95), 2.8)
+particle_mat = emission_material('E01 Floating Data', (0.22,0.78,1.0), 1.6)
+floor.data.materials.clear()
+floor.data.materials.append(digital_floor)
+
+bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.35, depth=0.14, location=(0,0,0.03))
+platform = bpy.context.object
+platform.name = 'E01 Digital Awakening Platform'
+platform.data.materials.append(platform_mat)
+bevel = platform.modifiers.new('Soft platform edge', 'BEVEL')
+bevel.width = 0.08
+bevel.segments = 4
+platform.modifiers.new('Platform normals', 'WEIGHTED_NORMAL')
+
+for index, radius in enumerate([2.05, 2.28, 2.52]):
+    bpy.ops.mesh.primitive_torus_add(major_radius=radius, minor_radius=0.018 if index else 0.035,
+        major_segments=96, minor_segments=12, location=(0,1.75,2.45))
+    ring = bpy.context.object
+    ring.name = 'E01 Portal Ring '+str(index+1)
+    ring.rotation_euler.x = math.radians(90)
+    ring.data.materials.append(portal_mat if index != 1 else blue)
+    ring.rotation_mode = 'XYZ'
+    ring.keyframe_insert(data_path='rotation_euler', index=1, frame=1)
+    ring.rotation_euler.y = 0.0
+    ring.keyframe_insert(data_path='rotation_euler', index=1, frame=360)
+    ring.rotation_euler.y = 0.10 * (index+1)
+    ring.keyframe_insert(data_path='rotation_euler', index=1, frame=360)
+
+for index in range(22):
+    x = ((index * 37) % 17 - 8) * 0.34
+    y = 0.7 + ((index * 19) % 9) * 0.24
+    z = 0.55 + ((index * 29) % 13) * 0.27
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.025 + (index%3)*0.012,
+        location=(x,y,z))
+    particle = bpy.context.object
+    particle.name = 'E01 Data Particle '+str(index+1)
+    particle.data.materials.append(particle_mat)
+    for poly in particle.data.polygons: poly.use_smooth = True
+    particle.location.z -= 0.08
+    particle.keyframe_insert(data_path='location', frame=1)
+    particle.location.z += 0.16
+    particle.keyframe_insert(data_path='location', frame=180)
+    particle.location.z -= 0.08
+    particle.keyframe_insert(data_path='location', frame=360)
+
+# Reframe for a simple, readable hero composition.
+cam.constraints.clear()
+cam.parent = None
+cam.location = (5.2,-10.5,4.0)
+cam.rotation_euler = (Vector((0,0,2.15))-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.data.lens = 52
+sc.camera = cam
+sc.render.engine = 'BLENDER_EEVEE'
+sc.eevee.taa_render_samples = 24
+sc.render.resolution_x = 540
+sc.render.resolution_y = 960
+sc.render.resolution_percentage = 100
+sc.render.fps = 24
+sc.frame_start = 1
+sc.frame_end = 360
+sc.render.image_settings.file_format = 'PNG'
+sc.frame_set(120)
+sc.render.filepath = 'NEXBEK_E01_S01_Digital_Awakening_Preview_v0_1.png'
+bpy.ops.render.render(write_still=True)
+sc.render.image_settings.file_format = 'FFMPEG'
+sc.render.ffmpeg.format = 'MPEG4'
+sc.render.ffmpeg.codec = 'H264'
+sc.render.filepath = 'NEXBEK_E01_S01_Digital_Awakening_v0_1.mp4'
+assert len([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]) == 3
+assert len([o for o in sc.objects if o.name.startswith('E01 Data Particle')]) == 22
+print('NEXBEK_E01_SCENE01_QA_OK','frames',sc.frame_end,'portal_rings',3,'particles',22,'fps',sc.render.fps)
+bpy.ops.render.render(animation=True)
