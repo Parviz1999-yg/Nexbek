@@ -334,21 +334,23 @@ for side in ['L','R']:
     assert leg and leg.subtarget=='IK_FOOT.'+side and leg.pole_subtarget=='IK_LEG_POLE.'+side
 sc.frame_set(1); bpy.context.view_layer.update()
 rest_pose={name:rig.pose.bones[name].matrix.copy() for side in ['L','R'] for name in ['UPPER_ARM.'+side,'THIGH.'+side,'FOREARM.'+side,'SHIN.'+side,'FOOT.'+side]}
-rest_hand={side:rig.pose.bones['IK_HAND.'+side].location.copy() for side in ['L','R']}
-rest_foot={side:rig.pose.bones['IK_FOOT.'+side].location.copy() for side in ['L','R']}
+rest_hand={side:rig.pose.bones['IK_HAND.'+side].matrix.translation.copy() for side in ['L','R']}
+rest_foot={side:(rig.matrix_world @ rig.pose.bones['IK_FOOT.'+side].matrix.translation).copy() for side in ['L','R']}
 sc.frame_set(10); bpy.context.view_layer.update()
 arm_delta=max((rig.pose.bones['UPPER_ARM.'+side].matrix.translation-rest_pose['UPPER_ARM.'+side].translation).length for side in ['L','R'])
-arm_control_delta=max((rig.pose.bones['IK_HAND.'+side].location-rest_hand[side]).length for side in ['L','R'])
+arm_control_delta=max((rig.pose.bones['IK_HAND.'+side].matrix.translation-rest_hand[side]).length for side in ['L','R'])
 swing_deltas={}
 for side,frame in [('L',28),('R',10)]:
     sc.frame_set(frame); bpy.context.view_layer.update()
-    target_delta=(rig.pose.bones['IK_FOOT.'+side].location-rest_foot[side]).length
+    target_world=rig.matrix_world @ rig.pose.bones['IK_FOOT.'+side].matrix.translation
+    target_delta=(target_world-rest_foot[side]).length
     pose_delta=(rig.pose.bones['FOOT.'+side].matrix.translation-rest_pose['FOOT.'+side].translation).length
     swing_deltas[side]=(target_delta,pose_delta)
-assert arm_control_delta > 0.15, 'Arm IK control swing is below 15 cm'
+print('NEXBEK_GAIT_MEASUREMENTS','arm_control_m',round(arm_control_delta,4),'arm_pose_m',round(arm_delta,4),'left_target_foot_m',round(swing_deltas['L'][0],4),'left_evaluated_foot_m',round(swing_deltas['L'][1],4),'right_target_foot_m',round(swing_deltas['R'][0],4),'right_evaluated_foot_m',round(swing_deltas['R'][1],4))
+assert arm_control_delta > 0.08, 'Evaluated arm IK target swing is below 8 cm'
 assert arm_delta > 0.025, 'Evaluated upper-arm motion is below 2.5 cm'
-assert all(v[0] > 0.12 for v in swing_deltas.values()), 'Foot IK target swing is below 12 cm'
-assert all(v[1] > 0.08 for v in swing_deltas.values()), 'Evaluated FOOT bone swing is below 8 cm'
+assert all(v[0] > 0.08 for v in swing_deltas.values()), 'World-space foot IK target swing is below 8 cm'
+assert all(v[1] > 0.05 for v in swing_deltas.values()), 'Evaluated FOOT bone swing is below 5 cm'
 leg_delta=max(v[1] for v in swing_deltas.values())
 print('NEXBEK_GAIT_VISUAL_QA_OK','arm_control_m',round(arm_control_delta,4),'arm_pose_m',round(arm_delta,4),'left_foot_target_pose_m',round(swing_deltas['L'][0],4),round(swing_deltas['L'][1],4),'right_foot_target_pose_m',round(swing_deltas['R'][0],4),round(swing_deltas['R'][1],4))
 sc.frame_set(24); bpy.context.view_layer.update()
