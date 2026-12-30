@@ -34,7 +34,7 @@ jobs:
           grep -q 'NEXBEK_FOOT_CONTACT_QA_OK' build.log
           grep -q 'NEXBEK_WEIGHT_SHIFT_QA_OK' build.log
           grep -q 'NEXBEK_MATERIAL_SURFACE_QA_OK' build.log
-          grep -q 'NEXBEK_GAIT_VISUAL_QA_OK' build.log
+          grep -q 'NEXBEK_GAIT_MOTION_NUMERIC_QA_OK' build.log
       - name: Upload Blender assets
         uses: actions/upload-artifact@v4
         with:
@@ -48,4 +48,4 @@ jobs:
             build/nexbek/NEXBEK_Walk_Turn_Test_v1_4_4.mp4
           if-no-files-found: error
 
-# v1.4.4: root-parented camera tracking and bone-local foot target conversion for world-space locomotion.
+# v1.4.5: 3/4 camera for visible forward stride; numeric gait marker is not visual acceptance.
