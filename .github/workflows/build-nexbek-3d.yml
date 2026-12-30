@@ -23,12 +23,12 @@ jobs:
           mkdir -p build/nexbek
           cd build/nexbek
           blender --background --python "$GITHUB_WORKSPACE/character/blender/nexbek_blender_build.py" 2>&1 | tee build.log
-          test -s NEXBEK_Rig_v1_4_4.blend
-          test -s NEXBEK_Rig_v1_4_4.fbx
-          test -s NEXBEK_Preview_v1_4_4.png
-          test -s NEXBEK_Facial_Rig_Animation_v1_4_4.mp4
-          test -s NEXBEK_Walk_Turn_Test_v1_4_4.mp4
-          test -s NEXBEK_Facial_Rig_Test_v1_4_4.png
+          test -s NEXBEK_Rig_v1_4_5.blend
+          test -s NEXBEK_Rig_v1_4_5.fbx
+          test -s NEXBEK_Preview_v1_4_5.png
+          test -s NEXBEK_Facial_Rig_Animation_v1_4_5.mp4
+          test -s NEXBEK_Walk_Turn_Test_v1_4_5.mp4
+          test -s NEXBEK_Facial_Rig_Test_v1_4_5.png
           test -s NEXBEK_E01_S01_Digital_Awakening_Preview_v0_1.png
           test -s NEXBEK_E01_S01_Digital_Awakening_v0_1.mp4
           grep -q 'NEXBEK_RIG_QA_OK' build.log
@@ -41,16 +41,16 @@ jobs:
       - name: Upload Blender assets
         uses: actions/upload-artifact@v4
         with:
-          name: NEXBEK-3D-assets-v1.4.4
+          name: NEXBEK-3D-assets-v1.4.5
           path: |
-            build/nexbek/NEXBEK_Rig_v1_4_4.blend
-            build/nexbek/NEXBEK_Rig_v1_4_4.fbx
-            build/nexbek/NEXBEK_Preview_v1_4_4.png
-            build/nexbek/NEXBEK_Facial_Rig_Test_v1_4_4.png
+            build/nexbek/NEXBEK_Rig_v1_4_5.blend
+            build/nexbek/NEXBEK_Rig_v1_4_5.fbx
+            build/nexbek/NEXBEK_Preview_v1_4_5.png
+            build/nexbek/NEXBEK_Facial_Rig_Test_v1_4_5.png
             build/nexbek/NEXBEK_E01_S01_Digital_Awakening_Preview_v0_1.png
             build/nexbek/NEXBEK_E01_S01_Digital_Awakening_v0_1.mp4
-            build/nexbek/NEXBEK_Facial_Rig_Animation_v1_4_4.mp4
-            build/nexbek/NEXBEK_Walk_Turn_Test_v1_4_4.mp4
+            build/nexbek/NEXBEK_Facial_Rig_Animation_v1_4_5.mp4
+            build/nexbek/NEXBEK_Walk_Turn_Test_v1_4_5.mp4
           if-no-files-found: error
 
-# v1.4.5: 3/4 camera for visible forward stride; numeric gait marker is not visual acceptance.
+# v1.4.5: make the first awakening legible (sleepy eyes, head lift, chest breathing); numeric gait marker is not visual acceptance.
