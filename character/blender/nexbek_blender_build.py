@@ -332,6 +332,12 @@ for side in ['L','R']:
     leg=next((k for k in rig.pose.bones['FOOT.'+side].constraints if k.type=='IK'),None)
     assert arm and arm.subtarget=='IK_HAND.'+side and arm.pole_subtarget=='IK_ARM_POLE.'+side
     assert leg and leg.subtarget=='IK_FOOT.'+side and leg.pole_subtarget=='IK_LEG_POLE.'+side
+# Emit the exact rig-QA marker required by the GitHub Actions workflow gate.
+ik_constraint_count=sum(1 for side in ['L','R'] for bone_name in ['FOREARM.'+side,'FOOT.'+side] for constraint in rig.pose.bones[bone_name].constraints if constraint.type=='IK')
+control_count=sum(1 for side in ['L','R'] for bone_name in ['IK_HAND.','IK_FOOT.','IK_ARM_POLE.','IK_LEG_POLE.'] if rig.pose.bones.get(bone_name+side) is not None)
+assert ik_constraint_count == 4, 'Expected four active IK constraints, found '+str(ik_constraint_count)
+assert control_count == 8, 'Expected eight animator IK/pole controls, found '+str(control_count)
+print('NEXBEK_RIG_QA_OK','ik_constraints',ik_constraint_count,'ik_controls',control_count)
 sc.frame_set(1); bpy.context.view_layer.update()
 rest_pose={name:rig.pose.bones[name].matrix.copy() for side in ['L','R'] for name in ['UPPER_ARM.'+side,'THIGH.'+side,'FOREARM.'+side,'SHIN.'+side,'FOOT.'+side]}
 rest_hand={side:rig.pose.bones['IK_HAND.'+side].matrix.translation.copy() for side in ['L','R']}
