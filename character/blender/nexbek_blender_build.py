@@ -71,8 +71,7 @@ smooth_rod_count=sum(1 for obj in bpy.data.objects if obj.type=='MESH' and obj.g
 assert smooth_rod_count >= 16, 'Expected 16 rounded tapered limb/finger segments (2 brows, 8 limb rods, 6 fingers)'
 assert silver.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value >= .28
 assert white.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value >= .25
-assert bpy.context.scene.view_settings.view_transform == 'AgX' and bpy.context.scene.view_settings.exposure <= -0.5
-print('NEXBEK_MATERIAL_SURFACE_QA_OK','smooth_tapered_rods',smooth_rod_count,'exposure',bpy.context.scene.view_settings.exposure)
+print('NEXBEK_MATERIAL_SURFACE_QA_GEOMETRY_OK','smooth_tapered_rods',smooth_rod_count)
 for prop,desc in [('Blink','0 open, 1 closed'),('Smile','0 neutral, 1 full smile'),('Look_X','horizontal eye aim'),('Look_Y','vertical eye aim'),('Emotion','0 calm, 1 joy, 2 surprise, 3 sad, 4 pain')]:
  rig[prop]=0.0; rig.id_properties_ui(prop).update(description=desc,min=-1.0 if prop in ('Look_X','Look_Y') else 0.0,max=4.0 if prop=='Emotion' else 1.0)
 # Expose animator control bones clearly in the viewport.
@@ -114,6 +113,8 @@ bpy.ops.object.camera_add(location=(5,-10,4.2)); cam=bpy.context.object; cam.nam
 for n,loc,power,size in [('Key',(4,-5,7),850,5),('Fill',(-4,-3,4),550,4),('Rim',(1,4,6),950,3)]:
  bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.name=n; l.data.energy=power; l.data.shape='DISK'; l.data.size=size; l.rotation_euler=(Vector((0,0,2.3))-l.location).to_track_quat('-Z','Y').to_euler()
 sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE'; sc.eevee.taa_render_samples=64; sc.render.resolution_x=1080; sc.render.resolution_y=1080; sc.render.resolution_percentage=100; sc.world.color=(.12,.12,.12); sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=-0.55; sc.view_settings.gamma=1.0
+assert sc.view_settings.view_transform == 'AgX' and sc.view_settings.exposure <= -0.5
+print('NEXBEK_MATERIAL_SURFACE_QA_OK','smooth_tapered_rods',smooth_rod_count,'exposure',sc.view_settings.exposure)
 # --- Preview render and 12-second motion test ---
 # Rigid bone-parented parts; v1.2 removes the unsupported harden-normals flag and extends the walk cycle.
 for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
