@@ -70,8 +70,8 @@ smooth_rod_count=sum(1 for obj in bpy.data.objects if obj.type=='MESH' and obj.g
 assert smooth_rod_count >= 20, 'Expected rounded tapered limb/finger segments'
 assert silver.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value >= .28
 assert white.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value >= .25
-assert sc.view_settings.view_transform == 'AgX' and sc.view_settings.exposure <= -0.5
-print('NEXBEK_MATERIAL_SURFACE_QA_OK','smooth_tapered_rods',smooth_rod_count,'exposure',sc.view_settings.exposure)
+assert bpy.context.scene.view_settings.view_transform == 'AgX' and bpy.context.scene.view_settings.exposure <= -0.5
+print('NEXBEK_MATERIAL_SURFACE_QA_OK','smooth_tapered_rods',smooth_rod_count,'exposure',bpy.context.scene.view_settings.exposure)
 for prop,desc in [('Blink','0 open, 1 closed'),('Smile','0 neutral, 1 full smile'),('Look_X','horizontal eye aim'),('Look_Y','vertical eye aim'),('Emotion','0 calm, 1 joy, 2 surprise, 3 sad, 4 pain')]:
  rig[prop]=0.0; rig.id_properties_ui(prop).update(description=desc,min=-1.0 if prop in ('Look_X','Look_Y') else 0.0,max=4.0 if prop=='Emotion' else 1.0)
 # Expose animator control bones clearly in the viewport.
