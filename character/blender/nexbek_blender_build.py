@@ -241,9 +241,10 @@ def foot_world_position(side,frame):
     return rig.matrix_world @ rig.pose.bones['IK_FOOT.'+side].matrix.translation
 stance_drift = 0.0
 for side,offset in [('L',0),('R',18)]:
-    for start in [25,61,97,133,169,205,241,277,313,349]:
-        a = foot_world_position(side,start+offset if start+offset <= 384 else start)
-        b = foot_world_position(side,min(384,start+offset+8))
+    first_stance_frame = 3 if offset == 0 else 21
+    for start in range(first_stance_frame, min(384,first_stance_frame+36*10), 36):
+        a = foot_world_position(side,start)
+        b = foot_world_position(side,min(384,start+8))
         stance_drift = max(stance_drift,(b-a).length)
 assert stance_drift < 0.035, 'World-space stance foot drift exceeds 3.5 cm: '+str(round(stance_drift,4))
 print('NEXBEK_FOOT_CONTACT_QA_OK','max_stance_drift_m',round(stance_drift,4))
