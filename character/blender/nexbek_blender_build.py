@@ -317,8 +317,10 @@ for o in sc.objects:
 bpy.context.view_layer.objects.active=rig
 bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_4_4.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
 bpy.ops.render.render(animation=True)
-# Render a second, full-body pass so limb IK motion is visible and can be inspected.
-cam.location=(0,-11,3.45)
+# Render the walk-turn QA pass from a 3/4 front angle. A straight-on camera
+# hides forward/back foot travel because the character walks along world -Y.
+# The offset exposes stride depth while keeping the face readable before the turn.
+cam.location=(5.5,-9.5,3.45)
 cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=52
 sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_4_4.mp4'
@@ -358,7 +360,7 @@ assert arm_delta > 0.025, 'Evaluated upper-arm motion is below 2.5 cm'
 assert all(v[0] > 0.08 for v in swing_deltas.values()), 'World-space foot IK target swing is below 8 cm'
 assert all(v[1] > 0.05 for v in swing_deltas.values()), 'Evaluated FOOT bone swing is below 5 cm'
 leg_delta=max(v[1] for v in swing_deltas.values())
-print('NEXBEK_GAIT_VISUAL_QA_OK','arm_control_m',round(arm_control_delta,4),'arm_pose_m',round(arm_delta,4),'left_foot_target_pose_m',round(swing_deltas['L'][0],4),round(swing_deltas['L'][1],4),'right_foot_target_pose_m',round(swing_deltas['R'][0],4),round(swing_deltas['R'][1],4))
+print('NEXBEK_GAIT_MOTION_NUMERIC_QA_OK','arm_control_m',round(arm_control_delta,4),'arm_pose_m',round(arm_delta,4),'left_foot_target_pose_m',round(swing_deltas['L'][0],4),round(swing_deltas['L'][1],4),'right_foot_target_pose_m',round(swing_deltas['R'][0],4),round(swing_deltas['R'][1],4))
 sc.frame_set(24); bpy.context.view_layer.update()
 left_step=rig.pose.bones['IK_FOOT.L'].location.copy()
 right_step=rig.pose.bones['IK_FOOT.R'].location.copy()
