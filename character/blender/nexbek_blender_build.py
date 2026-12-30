@@ -226,7 +226,10 @@ for side,phase_offset in [('L',0),('R',18)]:
         world_target.z = 0.18 + (world_target.z-0.18 if phase_frame >= 22 else 0.0)
         root_matrix = root_samples[fr][0]
         local_target = root_matrix.inverted() @ world_target
-        foot.location = local_target - rest_origin
+        # PoseBone.location is expressed in the control bone's local basis, not armature space.
+        # Rotate the armature-space target delta through the inverse rest-bone basis before keyframing.
+        local_delta = local_target - rest_origin
+        foot.location = foot.bone.matrix_local.to_3x3().inverted() @ local_delta
         foot.keyframe_insert(data_path='location',frame=fr,group='World-space planted foot solver')
 # Use linear interpolation for exact stance holds; swing positions are sampled densely.
 if rig.animation_data and rig.animation_data.action:
