@@ -1,4 +1,4 @@
-# NEXBEK 3D Character Builder v1.4.0
+# NEXBEK 3D Character Builder v1.4.1
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
 import math
@@ -84,7 +84,19 @@ for side in ['L','R']:
         if eye_feature: add_prop_driver(eye_feature,'scale',2,'Blink','max(0.015,1.0-v*0.985)')
 smile_obj=bpy.data.objects.get('Smile insert')
 if smile_obj: add_prop_driver(smile_obj,'scale',2,'Smile','0.5+v*1.5')
-bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,0)); floor=bpy.context.object; floor.name='Studio Floor'; floor.data.materials.append(mat('Studio Grey',(.22,.25,.3),.1,.6))
+# Seamless studio cyclorama: floor rolls into the rear wall to remove the hard horizon seam.
+studio_mat=mat('Studio Grey Cyclorama',(.22,.25,.3),.08,.72)
+profile=[(-100.0,0.0),(8.0,0.0)]
+for i in range(1,13):
+ a=-math.pi/2+(math.pi/2)*i/12
+ profile.append((8.0+3.0*math.cos(a),3.0+3.0*math.sin(a)))
+profile.append((11.0,30.0))
+verts=[(x,y,z) for x in (-100.0,100.0) for y,z in profile]
+count=len(profile)
+faces=[(i,i+1,count+i+1,count+i) for i in range(count-1)]
+mesh=bpy.data.meshes.new('Studio Cyclorama Mesh'); mesh.from_pydata(verts,[],faces); mesh.materials.append(studio_mat); mesh.update()
+floor=bpy.data.objects.new('Studio Cyclorama',mesh); bpy.context.collection.objects.link(floor)
+for poly in mesh.polygons: poly.use_smooth=True
 bpy.ops.object.camera_add(location=(5,-10,4.2)); cam=bpy.context.object; cam.name='NEXBEK_Camera'; cam.rotation_euler=(Vector((0,0,2.2))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=55; bpy.context.scene.camera=cam
 for n,loc,power,size in [('Key',(4,-5,7),1100,5),('Fill',(-4,-3,4),800,4),('Rim',(1,4,6),1400,3)]:
  bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.name=n; l.data.energy=power; l.data.shape='DISK'; l.data.size=size; l.rotation_euler=(Vector((0,0,2.3))-l.location).to_track_quat('-Z','Y').to_euler()
@@ -96,16 +108,16 @@ for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
     if pb: pb.rotation_mode='XYZ'
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
-sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v1_4.png'; sc.frame_set(1)
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v1_4_1.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 # Dedicated facial close-up: the body preview remains a separate full-character render.
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-7.2,4.05); cam.rotation_euler=(Vector((0,-.05,3.82))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=68
 rig['Blink']=0.0; rig['Smile']=0.75; rig['Look_X']=0.0; rig['Look_Y']=0.0; rig['Emotion']=1.0
-sc.render.filepath='NEXBEK_Facial_Rig_Test_v1_4.png'; sc.frame_set(1)
+sc.render.filepath='NEXBEK_Facial_Rig_Test_v1_4_1.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v1_4.mp4'
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v1_4_1.mp4'
 sc.render.fps=24; sc.frame_start=1; sc.frame_end=384; sc.eevee.taa_render_samples=16
 # Animate each facial custom property in a clearly separated 16-second test sequence.
 for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
@@ -277,12 +289,12 @@ constraint.up_axis = 'UP_Y'
 if rig.animation_data and rig.animation_data.action:
     rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v1_4_16s'
 sc.frame_set(1)
-bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v1_4.blend')
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v1_4_1.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o==rig or o.parent==rig: o.select_set(True)
 bpy.context.view_layer.objects.active=rig
-bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_4.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
+bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_4_1.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
 bpy.ops.render.render(animation=True)
 # Render a second, full-body pass so limb IK motion is visible and can be inspected.
 cam.location=(0,-11,3.45)
