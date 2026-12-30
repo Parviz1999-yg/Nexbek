@@ -1,4 +1,4 @@
-# NEXBEK 3D Character Builder v1.4.4
+# NEXBEK 3D Character Builder v1.4.5
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
 import math
@@ -122,16 +122,16 @@ for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
     if pb: pb.rotation_mode='XYZ'
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
-sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v1_4_4.png'; sc.frame_set(1)
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v1_4_5.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 # Dedicated facial close-up: the body preview remains a separate full-character render.
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-7.2,4.05); cam.rotation_euler=(Vector((0,-.05,3.82))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=68
 rig['Blink']=0.0; rig['Smile']=0.75; rig['Look_X']=0.0; rig['Look_Y']=0.0; rig['Emotion']=1.0
-sc.render.filepath='NEXBEK_Facial_Rig_Test_v1_4_4.png'; sc.frame_set(1)
+sc.render.filepath='NEXBEK_Facial_Rig_Test_v1_4_5.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v1_4_4.mp4'
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v1_4_5.mp4'
 sc.render.fps=24; sc.frame_start=1; sc.frame_end=384; sc.eevee.taa_render_samples=16
 # Animate each facial custom property in a clearly separated 16-second test sequence.
 for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
@@ -308,14 +308,14 @@ constraint.target = track
 constraint.track_axis = 'TRACK_NEGATIVE_Z'
 constraint.up_axis = 'UP_Y'
 if rig.animation_data and rig.animation_data.action:
-    rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v1_4_46s'
+    rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v1_4_56s'
 sc.frame_set(1)
-bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v1_4_4.blend')
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v1_4_5.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o==rig or o.parent==rig: o.select_set(True)
 bpy.context.view_layer.objects.active=rig
-bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_4_4.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
+bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_4_5.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
 bpy.ops.render.render(animation=True)
 # Render the walk-turn QA pass from a 3/4 front angle. A straight-on camera
 # hides forward/back foot travel because the character walks along world -Y.
@@ -323,7 +323,7 @@ bpy.ops.render.render(animation=True)
 cam.location=(5.5,-9.5,3.45)
 cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=52
-sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_4_4.mp4'
+sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_4_5.mp4'
 sc.frame_set(1)
 bpy.ops.render.render(animation=True)
 # Fail the build if IK targets, pole targets, constraints, and evaluated limb motion exist.
@@ -417,7 +417,15 @@ for fr, value in [(1,0.0),(48,0.012),(96,0.0),(144,0.012),(192,0.0),(240,0.012),
 for fr, angle in [(1,-0.12),(36,-0.12),(84,0.02),(132,0.05),(180,0.02),(240,0.0),(360,0.0)]:
     rig.pose.bones['HEAD'].rotation_euler.y = angle
     rig.pose.bones['HEAD'].keyframe_insert(data_path='rotation_euler', index=1, frame=fr, group='Curious head lift')
-for fr, value in [(1,0.0),(72,0.0),(78,1.0),(84,0.0),(168,0.0),(174,1.0),(180,0.0),(276,0.0),(282,1.0),(288,0.0),(360,0.0)]:
+# Visible nod/lift around the head's local X axis; Y above remains a subtle yaw.
+for fr, angle in [(1,0.16),(30,0.16),(54,-0.10),(96,-0.04),(156,0.02),(240,0.0),(360,0.0)]:
+    rig.pose.bones['HEAD'].rotation_euler.x = angle
+    rig.pose.bones['HEAD'].keyframe_insert(data_path='rotation_euler', index=0, frame=fr, group='Wake head lift')
+# Chest expansion makes the breathing cue visible without moving the planted feet.
+for fr, amount in [(1,1.0),(48,1.025),(96,1.0),(144,1.025),(192,1.0),(240,1.025),(288,1.0),(360,1.0)]:
+    rig.pose.bones['CHEST'].scale.z = amount
+    rig.pose.bones['CHEST'].keyframe_insert(data_path='scale', index=2, frame=fr, group='Subtle breathing')
+for fr, value in [(1,0.68),(30,0.68),(42,0.0),(150,0.0),(156,1.0),(162,0.0),(276,0.0),(282,1.0),(288,0.0),(360,0.0)]:
     rig['Blink'] = value
     rig.keyframe_insert(data_path='["Blink"]', frame=fr, group='Scene 01 facial performance')
 for fr, value in [(1,0.0),(96,0.0),(132,0.35),(216,0.35),(264,0.0),(360,0.0)]:
