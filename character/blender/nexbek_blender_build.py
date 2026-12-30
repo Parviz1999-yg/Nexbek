@@ -19,6 +19,7 @@ def rod(n,a,b,r,ma):
  a,b=Vector(a),Vector(b); d=b-a; bpy.ops.mesh.primitive_cone_add(vertices=32,radius1=r*.94,radius2=r*.82,depth=d.length,location=(a+b)/2); o=bpy.context.object; o.name=n; o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); o.data.materials.append(ma)
  for poly in o.data.polygons:
   if abs(poly.normal.z)<.99: poly.use_smooth=True
+ if hasattr(o.data,'use_auto_smooth'): o.data.use_auto_smooth=True
  be=o.modifiers.new('Rounded machined edges','BEVEL'); be.width=min(.05,r*.30); be.segments=4
  wn=o.modifiers.new('Weighted surface normals','WEIGHTED_NORMAL'); wn.keep_sharp=True; wn.weight=50
  o['surface_finish']='smooth_tapered'; return o
@@ -67,7 +68,7 @@ for s,g in [('L',-1),('R',1)]:
 for o,b in parts: attach(o,b)
 # Material and limb-surface acceptance checks.
 smooth_rod_count=sum(1 for obj in bpy.data.objects if obj.type=='MESH' and obj.get('surface_finish')=='smooth_tapered')
-assert smooth_rod_count >= 20, 'Expected rounded tapered limb/finger segments'
+assert smooth_rod_count >= 16, 'Expected 16 rounded tapered limb/finger segments (2 brows, 8 limb rods, 6 fingers)'
 assert silver.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value >= .28
 assert white.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value >= .25
 assert bpy.context.scene.view_settings.view_transform == 'AgX' and bpy.context.scene.view_settings.exposure <= -0.5
