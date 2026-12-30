@@ -45,4 +45,4 @@ jobs:
             build/nexbek/NEXBEK_Walk_Turn_Test_v1_4_1.mp4
           if-no-files-found: error
 
-# v1.4.0: root-parented camera tracking prevents character drift and clipping during world-space locomotion.
+# v1.4.0: root-parented camera tracking and bone-local foot target conversion for world-space locomotion.
