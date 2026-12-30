@@ -1,6 +1,7 @@
-# NEXBEK 3D Character Builder v1.3.2
+# NEXBEK 3D Character Builder v1.4.0
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
+import math
 from mathutils import Vector
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 
@@ -32,7 +33,7 @@ for s,g in [('L',-1),('R',1)]:
  x=.48*g; hx=.27*g
  hand=bn('IK_HAND.'+s,(x*1.78,-.02,1.62),(x*1.78,-.02,1.86),'ROOT'); hand.use_deform=False
  pole=bn('IK_ARM_POLE.'+s,(x*1.55,-.75,2.55),(x*1.55,-.95,2.55),'ROOT'); pole.use_deform=False
- foot=bn('IK_FOOT.'+s,(hx,-.28,.18),(hx,-.52,.18),'ROOT'); foot.use_deform=False
+ foot=bn('IK_FOOT.'+s,(hx,-.28,.18),(hx,-.52,.18)); foot.use_deform=False
  leg_pole=bn('IK_LEG_POLE.'+s,(hx*2,-.65,.95),(hx*2,-.85,.95),'ROOT'); leg_pole.use_deform=False
 bpy.ops.object.mode_set(mode='OBJECT'); rig.show_in_front=True; rig.display_type='WIRE'
 # IK constraints: three-bone arm chains and two-bone leg chains.
@@ -95,16 +96,16 @@ for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
     if pb: pb.rotation_mode='XYZ'
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
-sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v1_3.png'; sc.frame_set(1)
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v1_4.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 # Dedicated facial close-up: the body preview remains a separate full-character render.
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-7.2,4.05); cam.rotation_euler=(Vector((0,-.05,3.82))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=68
 rig['Blink']=0.0; rig['Smile']=0.75; rig['Look_X']=0.0; rig['Look_Y']=0.0; rig['Emotion']=1.0
-sc.render.filepath='NEXBEK_Facial_Rig_Test_v1_3.png'; sc.frame_set(1)
+sc.render.filepath='NEXBEK_Facial_Rig_Test_v1_4.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v1_3.mp4'
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v1_4.mp4'
 sc.render.fps=24; sc.frame_start=1; sc.frame_end=384; sc.eevee.taa_render_samples=16
 # Animate each facial custom property in a clearly separated 16-second test sequence.
 for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
@@ -158,7 +159,7 @@ for fr,angle in [(1,0.0),(204,0.0),(216,0.12),(240,0.42),(264,0.95),(288,1.5708)
 for fr,z in [(1,0.0),(10,0.07),(19,0.0),(28,0.07),(37,0.0),(46,0.07),(55,0.0),(64,0.07),(73,0.0),(82,0.07),(91,0.0),(100,0.07),(109,0.0),(118,0.07),(127,0.0),(136,0.07),(145,0.0),(154,0.07),(163,0.0),(172,0.07),(181,0.0),(384,0.0)]:
     rig.pose.bones['ROOT'].location.z=z
     rig.pose.bones['ROOT'].keyframe_insert(data_path='location',index=2,frame=fr,group='Walk body bounce')
-# v1.3 WORLD-SPACE LOCOMOTION: translate along the first heading, turn while moving,
+# v1.4 WORLD-SPACE LOCOMOTION: translate along the first heading, turn while moving,
 # then continue along the new heading. Camera follows the same path to keep framing stable.
 rig.location=(0.0,0.0,0.0)
 for fr,loc in [(1,(0.0,0.0,0.0)),(72,(0.0,-0.72,0.0)),(144,(0.0,-1.44,0.0)),(192,(0.0,-1.92,0.0)),(216,(0.0,-1.92,0.0)),(240,(0.18,-1.92,0.0)),(264,(0.58,-1.92,0.0)),(288,(0.96,-1.92,0.0)),(336,(1.44,-1.92,0.0)),(384,(1.92,-1.92,0.0))]:
@@ -177,7 +178,77 @@ for side,keys in post_turn_steps.items():
     for fr,swing in [(288,0.0),(300,0.16),(312,0.0),(324,-0.16),(336,0.0),(348,0.16),(360,0.0),(372,-0.16),(384,0.0)]:
         hand.location=(0.0,swing*(-1 if side=='L' else 1),0.0)
         hand.keyframe_insert(data_path='location',frame=fr,group='Post-turn counter-swing')
-# v1.3.2 camera rig: follow root TRANSLATION only; do not inherit its yaw.
+# v1.4 WORLD-SPACE FOOT CONTACT SOLVER.
+# IK foot controls are unparented; evaluate root path first, then solve target positions
+# in armature-local space from fixed world-space stance anchors.
+for side in ['L','R']:
+    foot = rig.pose.bones['IK_FOOT.'+side]
+    foot.location = (0.0,0.0,0.0)
+    foot.rotation_mode = 'XYZ'
+    foot.rotation_euler = (0.0,0.0,0.0)
+    if rig.animation_data and rig.animation_data.action:
+        action = rig.animation_data.action
+        for fc in list(action.fcurves):
+            if fc.data_path == 'pose.bones["IK_FOOT.'+side+'"].location':
+                action.fcurves.remove(fc)
+# Cache evaluated root transforms for every rendered frame.
+root_samples = {}
+for fr in range(1,385):
+    sc.frame_set(fr)
+    bpy.context.view_layer.update()
+    root_samples[fr] = (rig.matrix_world.copy(), rig.matrix_world.to_translation().copy())
+# Generate staggered gait cycles. During stance (first 22/36 frames), the foot
+# remains at one world-space anchor. During swing, it travels smoothly to the next
+# anchor and lifts clear of the floor.
+for side,phase_offset in [('L',0),('R',18)]:
+    foot = rig.pose.bones['IK_FOOT.'+side]
+    rest_origin = foot.bone.matrix_local.translation.copy()
+    for fr in range(1,385):
+        phase_frame = (fr-1+phase_offset) % 36
+        cycle_start = fr - phase_frame
+        cycle_end = min(384, cycle_start+36)
+        start_matrix,start_pos = root_samples[max(1,cycle_start)]
+        end_matrix,end_pos = root_samples[cycle_end]
+        start_forward = start_matrix.to_3x3() @ Vector((0.0,-1.0,0.0))
+        end_forward = end_matrix.to_3x3() @ Vector((0.0,-1.0,0.0))
+        start_lateral = start_matrix.to_3x3() @ Vector((1.0,0.0,0.0))
+        end_lateral = end_matrix.to_3x3() @ Vector((1.0,0.0,0.0))
+        side_sign = -1.0 if side == 'L' else 1.0
+        anchor_a = start_pos + start_forward*0.30 + start_lateral*(0.27*side_sign)
+        anchor_b = end_pos + end_forward*0.30 + end_lateral*(0.27*side_sign)
+        if phase_frame < 22:
+            world_target = anchor_a.copy()
+        else:
+            u = (phase_frame-22)/14.0
+            smooth = u*u*(3.0-2.0*u)
+            world_target = anchor_a.lerp(anchor_b,smooth)
+            world_target.z += 0.22*math.sin(math.pi*u)
+        world_target.z = 0.18 + (world_target.z-0.18 if phase_frame >= 22 else 0.0)
+        root_matrix = root_samples[fr][0]
+        local_target = root_matrix.inverted() @ world_target
+        foot.location = local_target - rest_origin
+        foot.keyframe_insert(data_path='location',frame=fr,group='World-space planted foot solver')
+# Use linear interpolation for exact stance holds; swing positions are sampled densely.
+if rig.animation_data and rig.animation_data.action:
+    for fc in rig.animation_data.action.fcurves:
+        if 'IK_FOOT.' in fc.data_path:
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'LINEAR'
+# Measured world-space stance drift QA across representative straight and turning spans.
+def foot_world_position(side,frame):
+    sc.frame_set(frame)
+    bpy.context.view_layer.update()
+    return rig.matrix_world @ rig.pose.bones['IK_FOOT.'+side].matrix.translation
+stance_drift = 0.0
+for side,offset in [('L',0),('R',18)]:
+    for start in [25,61,97,133,169,205,241,277,313,349]:
+        a = foot_world_position(side,start+offset if start+offset <= 384 else start)
+        b = foot_world_position(side,min(384,start+offset+8))
+        stance_drift = max(stance_drift,(b-a).length)
+assert stance_drift < 0.035, 'World-space stance foot drift exceeds 3.5 cm: '+str(round(stance_drift,4))
+print('NEXBEK_FOOT_CONTACT_QA_OK','max_stance_drift_m',round(stance_drift,4))
+
+# v1.4.0 camera rig: follow root TRANSLATION only; do not inherit its yaw.
 # The camera must stay in world orientation so the character's 90-degree turn remains
 # visible. A child target tracks the root's center while the camera keeps a fixed offset.
 if cam.animation_data:
@@ -200,20 +271,20 @@ constraint.target = track
 constraint.track_axis = 'TRACK_NEGATIVE_Z'
 constraint.up_axis = 'UP_Y'
 if rig.animation_data and rig.animation_data.action:
-    rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v1_3_16s'
+    rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v1_4_16s'
 sc.frame_set(1)
-bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v1_3.blend')
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v1_4.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o==rig or o.parent==rig: o.select_set(True)
 bpy.context.view_layer.objects.active=rig
-bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_3.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
+bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_4.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
 bpy.ops.render.render(animation=True)
 # Render a second, full-body pass so limb IK motion is visible and can be inspected.
 cam.location=(0,-11,3.45)
 cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=52
-sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_3_1.mp4'
+sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_4_1.mp4'
 sc.frame_set(1)
 bpy.ops.render.render(animation=True)
 # Fail the build if IK targets, pole targets, constraints, and evaluated limb motion exist.
