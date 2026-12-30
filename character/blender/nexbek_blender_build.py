@@ -1,4 +1,4 @@
-# NEXBEK 3D Character Builder v1.4.2
+# NEXBEK 3D Character Builder v1.4.3
 # Blender 4.x: blender --background --python nexbek_blender_build.py
 import bpy
 import math
@@ -10,13 +10,18 @@ def mat(n,c,metal=0,rough=.3,em=None,power=0):
  p=m.node_tree.nodes.get('Principled BSDF'); p.inputs['Base Color'].default_value=(*c,1); p.inputs['Metallic'].default_value=metal; p.inputs['Roughness'].default_value=rough
  if em: p.inputs['Emission Color'].default_value=(*em,1); p.inputs['Emission Strength'].default_value=power
  return m
-silver=mat('NEX Pearl Silver',(.68,.76,.86),.82,.22); white=mat('NEX Ceramic',(.88,.92,.98),.48,.2); dark=mat('NEX Graphite',(.035,.055,.085),.65,.28); blue=mat('NEX Cyan',(.015,.35,.95),.35,.18,(.01,.35,1),2.2); iris=mat('NEX Iris',(.005,.09,.42),.25,.16,(.005,.12,.5),.6); black=mat('NEX Pupil',(.002,.006,.015),.1,.08)
+silver=mat('NEX Pearl Silver',(.46,.54,.64),.76,.30); white=mat('NEX Ceramic',(.72,.79,.88),.32,.28); dark=mat('NEX Graphite',(.025,.04,.065),.62,.32); blue=mat('NEX Cyan',(.015,.35,.95),.35,.18,(.01,.35,1),2.2); iris=mat('NEX Iris',(.005,.09,.42),.25,.16,(.005,.12,.5),.6); black=mat('NEX Pupil',(.002,.006,.015),.1,.08)
 def uv(n,loc,sc,ma):
  bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,location=loc); o=bpy.context.object; o.name=n; o.scale=sc; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(ma)
  for f in o.data.polygons: f.use_smooth=True
  return o
 def rod(n,a,b,r,ma):
- a,b=Vector(a),Vector(b); d=b-a; bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=r,depth=d.length,location=(a+b)/2); o=bpy.context.object; o.name=n; o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); o.data.materials.append(ma); be=o.modifiers.new('Soft edges','BEVEL'); be.width=.04; be.segments=3; be.harden_normals=False; return o
+ a,b=Vector(a),Vector(b); d=b-a; bpy.ops.mesh.primitive_cone_add(vertices=32,radius1=r*.94,radius2=r*.82,depth=d.length,location=(a+b)/2); o=bpy.context.object; o.name=n; o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); o.data.materials.append(ma)
+ for poly in o.data.polygons:
+  if abs(poly.normal.z)<.99: poly.use_smooth=True
+ be=o.modifiers.new('Rounded machined edges','BEVEL'); be.width=min(.05,r*.30); be.segments=4
+ wn=o.modifiers.new('Weighted surface normals','WEIGHTED_NORMAL'); wn.keep_sharp=True; wn.weight=50
+ o['surface_finish']='smooth_tapered'; return o
 ad=bpy.data.armatures.new('NEXBEK_RIG'); rig=bpy.data.objects.new('NEXBEK_RIG',ad); bpy.context.collection.objects.link(rig); bpy.context.view_layer.objects.active=rig; rig.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
 def bn(n,h,t,p=None):
  b=ad.edit_bones.new(n); b.head=h; b.tail=t
@@ -60,6 +65,13 @@ for s,g in [('L',-1),('R',1)]:
  for i in range(3):
   xx=x*1.78+(i-1)*.085; parts.append((rod(f'Finger{i+1}.'+s,(xx,-.02,1.66),(xx,-.05,1.49),.035,white),'FINGER'+str(i+1)+'.'+s))
 for o,b in parts: attach(o,b)
+# Material and limb-surface acceptance checks.
+smooth_rod_count=sum(1 for obj in bpy.data.objects if obj.type=='MESH' and obj.get('surface_finish')=='smooth_tapered')
+assert smooth_rod_count >= 20, 'Expected rounded tapered limb/finger segments'
+assert silver.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value >= .28
+assert white.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value >= .25
+assert sc.view_settings.view_transform == 'AgX' and sc.view_settings.exposure <= -0.5
+print('NEXBEK_MATERIAL_SURFACE_QA_OK','smooth_tapered_rods',smooth_rod_count,'exposure',sc.view_settings.exposure)
 for prop,desc in [('Blink','0 open, 1 closed'),('Smile','0 neutral, 1 full smile'),('Look_X','horizontal eye aim'),('Look_Y','vertical eye aim'),('Emotion','0 calm, 1 joy, 2 surprise, 3 sad, 4 pain')]:
  rig[prop]=0.0; rig.id_properties_ui(prop).update(description=desc,min=-1.0 if prop in ('Look_X','Look_Y') else 0.0,max=4.0 if prop=='Emotion' else 1.0)
 # Expose animator control bones clearly in the viewport.
@@ -98,9 +110,9 @@ mesh=bpy.data.meshes.new('Studio Cyclorama Mesh'); mesh.from_pydata(verts,[],fac
 floor=bpy.data.objects.new('Studio Cyclorama',mesh); bpy.context.collection.objects.link(floor)
 for poly in mesh.polygons: poly.use_smooth=True
 bpy.ops.object.camera_add(location=(5,-10,4.2)); cam=bpy.context.object; cam.name='NEXBEK_Camera'; cam.rotation_euler=(Vector((0,0,2.2))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=55; bpy.context.scene.camera=cam
-for n,loc,power,size in [('Key',(4,-5,7),1100,5),('Fill',(-4,-3,4),800,4),('Rim',(1,4,6),1400,3)]:
+for n,loc,power,size in [('Key',(4,-5,7),850,5),('Fill',(-4,-3,4),550,4),('Rim',(1,4,6),950,3)]:
  bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.name=n; l.data.energy=power; l.data.shape='DISK'; l.data.size=size; l.rotation_euler=(Vector((0,0,2.3))-l.location).to_track_quat('-Z','Y').to_euler()
-sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE'; sc.eevee.taa_render_samples=64; sc.render.resolution_x=1080; sc.render.resolution_y=1080; sc.render.resolution_percentage=100; sc.world.color=(.22,.22,.22)
+sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE'; sc.eevee.taa_render_samples=64; sc.render.resolution_x=1080; sc.render.resolution_y=1080; sc.render.resolution_percentage=100; sc.world.color=(.12,.12,.12); sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=-0.55; sc.view_settings.gamma=1.0
 # --- Preview render and 12-second motion test ---
 # Rigid bone-parented parts; v1.2 removes the unsupported harden-normals flag and extends the walk cycle.
 for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
@@ -108,16 +120,16 @@ for name in ['HEAD','UPPER_ARM.L','UPPER_ARM.R','FOREARM.L','FOREARM.R','ROOT']:
     if pb: pb.rotation_mode='XYZ'
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-11,3.45); cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=52
-sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v1_4_2.png'; sc.frame_set(1)
+sc.render.image_settings.file_format='PNG'; sc.render.filepath='NEXBEK_Preview_v1_4_3.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 # Dedicated facial close-up: the body preview remains a separate full-character render.
 sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
 cam.location=(0,-7.2,4.05); cam.rotation_euler=(Vector((0,-.05,3.82))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=68
 rig['Blink']=0.0; rig['Smile']=0.75; rig['Look_X']=0.0; rig['Look_Y']=0.0; rig['Emotion']=1.0
-sc.render.filepath='NEXBEK_Facial_Rig_Test_v1_4_2.png'; sc.frame_set(1)
+sc.render.filepath='NEXBEK_Facial_Rig_Test_v1_4_3.png'; sc.frame_set(1)
 bpy.ops.render.render(write_still=True)
 sc.render.resolution_x=540; sc.render.resolution_y=960; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v1_4_2.mp4'
+sc.render.image_settings.file_format='FFMPEG'; sc.render.ffmpeg.format='MPEG4'; sc.render.ffmpeg.codec='H264'; sc.render.filepath='NEXBEK_Facial_Rig_Animation_v1_4_3.mp4'
 sc.render.fps=24; sc.frame_start=1; sc.frame_end=384; sc.eevee.taa_render_samples=16
 # Animate each facial custom property in a clearly separated 16-second test sequence.
 for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
@@ -294,20 +306,20 @@ constraint.target = track
 constraint.track_axis = 'TRACK_NEGATIVE_Z'
 constraint.up_axis = 'UP_Y'
 if rig.animation_data and rig.animation_data.action:
-    rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v1_4_26s'
+    rig.animation_data.action.name='NEXBEK_Facial_Walk_Turn_Test_v1_4_36s'
 sc.frame_set(1)
-bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v1_4_2.blend')
+bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active=rig; bpy.ops.wm.save_as_mainfile(filepath='NEXBEK_Rig_v1_4_3.blend')
 bpy.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o==rig or o.parent==rig: o.select_set(True)
 bpy.context.view_layer.objects.active=rig
-bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_4_2.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
+bpy.ops.export_scene.fbx(filepath='NEXBEK_Rig_v1_4_3.fbx',use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_all_actions=True)
 bpy.ops.render.render(animation=True)
 # Render a second, full-body pass so limb IK motion is visible and can be inspected.
 cam.location=(0,-11,3.45)
 cam.rotation_euler=(Vector((0,0,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=52
-sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_4_2.mp4'
+sc.render.filepath='NEXBEK_Walk_Turn_Test_v1_4_3.mp4'
 sc.frame_set(1)
 bpy.ops.render.render(animation=True)
 # Fail the build if IK targets, pole targets, constraints, and evaluated limb motion exist.
