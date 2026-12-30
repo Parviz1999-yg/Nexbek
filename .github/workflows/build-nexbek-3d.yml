@@ -29,12 +29,15 @@ jobs:
           test -s NEXBEK_Facial_Rig_Animation_v1_4_4.mp4
           test -s NEXBEK_Walk_Turn_Test_v1_4_4.mp4
           test -s NEXBEK_Facial_Rig_Test_v1_4_4.png
+          test -s NEXBEK_E01_S01_Digital_Awakening_Preview_v0_1.png
+          test -s NEXBEK_E01_S01_Digital_Awakening_v0_1.mp4
           grep -q 'NEXBEK_RIG_QA_OK' build.log
           grep -q 'NEXBEK_WALK_TURN_QA_OK' build.log
           grep -q 'NEXBEK_FOOT_CONTACT_QA_OK' build.log
           grep -q 'NEXBEK_WEIGHT_SHIFT_QA_OK' build.log
           grep -q 'NEXBEK_MATERIAL_SURFACE_QA_OK' build.log
           grep -q 'NEXBEK_GAIT_MOTION_NUMERIC_QA_OK' build.log
+          grep -q 'NEXBEK_E01_SCENE01_QA_OK' build.log
       - name: Upload Blender assets
         uses: actions/upload-artifact@v4
         with:
@@ -44,6 +47,8 @@ jobs:
             build/nexbek/NEXBEK_Rig_v1_4_4.fbx
             build/nexbek/NEXBEK_Preview_v1_4_4.png
             build/nexbek/NEXBEK_Facial_Rig_Test_v1_4_4.png
+            build/nexbek/NEXBEK_E01_S01_Digital_Awakening_Preview_v0_1.png
+            build/nexbek/NEXBEK_E01_S01_Digital_Awakening_v0_1.mp4
             build/nexbek/NEXBEK_Facial_Rig_Animation_v1_4_4.mp4
             build/nexbek/NEXBEK_Walk_Turn_Test_v1_4_4.mp4
           if-no-files-found: error
