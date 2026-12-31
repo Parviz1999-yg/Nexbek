@@ -540,7 +540,13 @@ for fr, value in [(1,0.0),(120,0.0),(156,0.45),(240,0.45),(300,0.0),(360,0.0)]:
     rig.keyframe_insert(data_path='["Emotion"]', frame=fr, group='Scene 02 wonder response')
 
 portal_core_mat = emission_material('E01 S02 Portal Core', (0.025,0.35,1.0), 0.15)
-bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.52, depth=0.035, location=(0,1.82,2.45))
+# The previous opaque disc read as a flat blue plate. Make the portal aperture
+# translucent so the environment remains visible through it, then add a thin
+# rotating energy filament for a clear activation cue.
+portal_core_shader = portal_core_mat.node_tree.nodes.get('Principled BSDF')
+portal_core_shader.inputs['Alpha'].default_value = 0.28
+portal_core_mat.surface_render_method = 'DITHERED'
+bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.52, depth=0.018, location=(0,1.82,2.45))
 portal_core = bpy.context.object
 portal_core.name = 'E01 S02 Portal Core'
 portal_core.rotation_euler.x = math.radians(90)
@@ -549,6 +555,17 @@ portal_core.scale = (0.18,0.18,0.18)
 portal_core.keyframe_insert(data_path='scale', frame=1, group='Portal materialization')
 portal_core.scale = (1.0,1.0,1.0)
 portal_core.keyframe_insert(data_path='scale', frame=132, group='Portal materialization')
+bpy.ops.mesh.primitive_torus_add(major_segments=96, minor_segments=12, major_radius=1.08, minor_radius=0.022, location=(0,1.78,2.45))
+portal_filament = bpy.context.object
+portal_filament.name = 'E01 S02 Portal Energy Filament'
+portal_filament.rotation_euler.x = math.radians(90)
+portal_filament.data.materials.append(portal_mat)
+for fr, angle in [(1,0.0),(120,0.0),(240,math.tau),(360,math.tau*2)]:
+    portal_filament.rotation_euler.z = angle
+    portal_filament.keyframe_insert(data_path='rotation_euler', index=2, frame=fr, group='Portal energy rotation')
+for fr, scale in [(1,0.18),(132,1.0),(180,1.04),(240,1.0),(300,1.03),(360,1.0)]:
+    portal_filament.scale = (scale,scale,scale)
+    portal_filament.keyframe_insert(data_path='scale',frame=fr,group='Portal filament pulse')
 portal_core.scale = (1.06,1.06,1.06)
 portal_core.keyframe_insert(data_path='scale', frame=180, group='Portal pulse')
 portal_core.scale = (1.0,1.0,1.0)
