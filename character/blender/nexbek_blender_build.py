@@ -539,30 +539,10 @@ for fr, value in [(1,0.0),(120,0.0),(156,0.45),(240,0.45),(300,0.0),(360,0.0)]:
     rig['Emotion'] = value
     rig.keyframe_insert(data_path='["Emotion"]', frame=fr, group='Scene 02 wonder response')
 
-portal_core_mat = emission_material('E01 S02 Portal Core', (0.025,0.35,1.0), 0.15)
-# The previous opaque disc read as a flat blue plate. Make the portal aperture
-# translucent so the environment remains visible through it, then add a thin
-# rotating energy filament for a clear activation cue.
-portal_core_shader = portal_core_mat.node_tree.nodes.get('Principled BSDF')
-portal_core_shader.inputs['Alpha'].default_value = 0.28
-# Blender 4.0 (Ubuntu 24.04 runner) uses blend_method; Blender 4.2+
-# renamed this API to surface_render_method. Keep both runtimes supported.
-if hasattr(portal_core_mat, 'surface_render_method'):
-    portal_core_mat.surface_render_method = 'DITHERED'
-elif hasattr(portal_core_mat, 'blend_method'):
-    portal_core_mat.blend_method = 'HASHED'
-else:
-    raise RuntimeError('No supported Eevee transparency API on this Blender version')
-bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.52, depth=0.018, location=(0,1.82,2.45))
-portal_core = bpy.context.object
-portal_core.name = 'E01 S02 Portal Core'
-portal_core.rotation_euler.x = math.radians(90)
-portal_core.data.materials.append(portal_core_mat)
-portal_core.scale = (0.18,0.18,0.18)
-portal_core.keyframe_insert(data_path='scale', frame=1, group='Portal materialization')
-portal_core.scale = (1.0,1.0,1.0)
-portal_core.keyframe_insert(data_path='scale', frame=132, group='Portal materialization')
-bpy.ops.mesh.primitive_torus_add(major_segments=96, minor_segments=12, major_radius=1.08, minor_radius=0.022, location=(0,1.78,2.45))
+# Do not fill the portal aperture with a solid disc: the previous core read
+# as a flat blue plate even after alpha compatibility was fixed. Build a
+# readable hollow portal from animated luminous rings instead.
+bpy.ops.mesh.primitive_torus_add(major_segments=128, minor_segments=16, major_radius=1.08, minor_radius=0.045, location=(0,1.78,2.45))
 portal_filament = bpy.context.object
 portal_filament.name = 'E01 S02 Portal Energy Filament'
 portal_filament.rotation_euler.x = math.radians(90)
@@ -570,19 +550,22 @@ portal_filament.data.materials.append(portal_mat)
 for fr, angle in [(1,0.0),(120,0.0),(240,math.tau),(360,math.tau*2)]:
     portal_filament.rotation_euler.z = angle
     portal_filament.keyframe_insert(data_path='rotation_euler', index=2, frame=fr, group='Portal energy rotation')
-for fr, scale in [(1,0.18),(132,1.0),(180,1.04),(240,1.0),(300,1.03),(360,1.0)]:
+for fr, scale in [(1,0.18),(132,1.0),(180,1.08),(240,1.0),(300,1.05),(360,1.0)]:
     portal_filament.scale = (scale,scale,scale)
     portal_filament.keyframe_insert(data_path='scale',frame=fr,group='Portal filament pulse')
-portal_core.scale = (1.06,1.06,1.06)
-portal_core.keyframe_insert(data_path='scale', frame=180, group='Portal pulse')
-portal_core.scale = (1.0,1.0,1.0)
-portal_core.keyframe_insert(data_path='scale', frame=240, group='Portal pulse')
-portal_core.scale = (1.02,1.02,1.02)
-portal_core.keyframe_insert(data_path='scale', frame=360, group='Portal pulse')
-core_shader = portal_core_mat.node_tree.nodes.get('Principled BSDF')
-for fr, strength in [(1,0.15),(72,0.15),(120,2.2),(180,3.0),(240,2.1),(300,2.6),(360,2.6)]:
-    core_shader.inputs['Emission Strength'].default_value = strength
-    core_shader.inputs['Emission Strength'].keyframe_insert(data_path='default_value', frame=fr, group='Portal energy pulse')
+# A second, offset inner ring adds depth and a visible energy sweep without
+# obscuring the portal opening with a flat surface.
+bpy.ops.mesh.primitive_torus_add(major_segments=96, minor_segments=12, major_radius=0.82, minor_radius=0.026, location=(0,1.76,2.45))
+portal_inner_ring = bpy.context.object
+portal_inner_ring.name = 'E01 S02 Portal Inner Energy Ring'
+portal_inner_ring.rotation_euler.x = math.radians(90)
+portal_inner_ring.data.materials.append(portal_mat)
+for fr, angle in [(1,0.0),(120,0.0),(240,-math.tau),(360,-math.tau*2)]:
+    portal_inner_ring.rotation_euler.z = angle
+    portal_inner_ring.keyframe_insert(data_path='rotation_euler', index=2, frame=fr, group='Portal inner energy rotation')
+for fr, scale in [(1,0.16),(132,1.0),(180,1.06),(240,1.0),(300,1.04),(360,1.0)]:
+    portal_inner_ring.scale = (scale,scale,scale)
+    portal_inner_ring.keyframe_insert(data_path='scale',frame=fr,group='Portal inner ring pulse')
 for index, ring in enumerate([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]):
     base = 1.0 + index*0.025
     for fr, pulse in [(1,0.82),(72,0.82),(120,1.0),(180,1.08),(240,1.0),(300,1.05),(360,1.05)]:
@@ -600,9 +583,11 @@ sc.frame_set(180)
 sc.render.filepath = 'NEXBEK_E01_S02_Portal_Activation_Preview_v0_1.png'
 bpy.ops.render.render(write_still=True)
 assert len([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]) == 3
-assert sc.objects.get('E01 S02 Portal Core') is not None
+assert sc.objects.get('E01 S02 Portal Core') is None
+assert sc.objects.get('E01 S02 Portal Inner Energy Ring') is not None
+assert sc.objects.get('E01 S02 Portal Energy Filament') is not None
 assert rig.pose.bones.get('HEAD') is not None and rig.pose.bones.get('ROOT') is not None
-print('NEXBEK_E01_SCENE02_QA_OK','frames',sc.frame_end,'portal_rings',3,'portal_core',1,'fps',sc.render.fps)
+print('NEXBEK_E01_SCENE02_QA_OK','frames',sc.frame_end,'portal_rings',3,'hollow_aperture',1,'energy_filaments',2,'fps',sc.render.fps)
 sc.render.image_settings.file_format = 'FFMPEG'
 sc.render.ffmpeg.format = 'MPEG4'
 sc.render.ffmpeg.codec = 'H264'
