@@ -545,7 +545,14 @@ portal_core_mat = emission_material('E01 S02 Portal Core', (0.025,0.35,1.0), 0.1
 # rotating energy filament for a clear activation cue.
 portal_core_shader = portal_core_mat.node_tree.nodes.get('Principled BSDF')
 portal_core_shader.inputs['Alpha'].default_value = 0.28
-portal_core_mat.surface_render_method = 'DITHERED'
+# Blender 4.0 (Ubuntu 24.04 runner) uses blend_method; Blender 4.2+
+# renamed this API to surface_render_method. Keep both runtimes supported.
+if hasattr(portal_core_mat, 'surface_render_method'):
+    portal_core_mat.surface_render_method = 'DITHERED'
+elif hasattr(portal_core_mat, 'blend_method'):
+    portal_core_mat.blend_method = 'HASHED'
+else:
+    raise RuntimeError('No supported Eevee transparency API on this Blender version')
 bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.52, depth=0.018, location=(0,1.82,2.45))
 portal_core = bpy.context.object
 portal_core.name = 'E01 S02 Portal Core'
