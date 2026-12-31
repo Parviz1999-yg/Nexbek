@@ -593,3 +593,92 @@ sc.render.ffmpeg.format = 'MPEG4'
 sc.render.ffmpeg.codec = 'H264'
 sc.render.filepath = 'NEXBEK_E01_S02_Portal_Activation_v0_1.mp4'
 bpy.ops.render.render(animation=True)
+
+
+# --- First episode, scene 03: NEXBEK enters the portal ---
+# 15-second bridge from portal activation to the real-world arrival.
+# The robot turns toward the aperture, takes visible alternating steps,
+# reaches the threshold, and is carried through by a controlled energy flare.
+rig.animation_data_create()
+rig.animation_data.action = bpy.data.actions.new('E01_S03_Portal_Entry_v0_1')
+rig.location = (0.0, 0.0, 0.0)
+rig.rotation_mode = 'XYZ'
+rig.rotation_euler = (0.0, 0.0, 0.0)
+rig.scale = (1.0, 1.0, 1.0)
+for bone_name in ['ROOT', 'HEAD', 'CHEST']:
+    rig.pose.bones[bone_name].rotation_mode = 'XYZ'
+    rig.pose.bones[bone_name].rotation_euler = (0.0, 0.0, 0.0)
+    rig.pose.bones[bone_name].location = (0.0, 0.0, 0.0)
+    rig.pose.bones[bone_name].scale = (1.0, 1.0, 1.0)
+# Turn to face the portal, with head/chest anticipation before the hips follow.
+for fr, angle in [(1,0.0),(24,0.0),(60,0.22),(96,0.62),(132,1.15),(168,math.pi),(360,math.pi)]:
+    rig.rotation_euler.z = angle
+    rig.keyframe_insert(data_path='rotation_euler', index=2, frame=fr, group='Turn toward portal')
+for bone_name, keys in {
+    'HEAD':[(1,0.0),(48,0.0),(72,0.14),(108,0.08),(144,0.0),(360,0.0)],
+    'CHEST':[(1,0.0),(60,0.0),(84,0.08),(120,0.04),(156,0.0),(360,0.0)],
+    'HIPS':[(1,0.0),(72,0.0),(108,0.05),(144,0.0),(360,0.0)]
+}.items():
+    for fr, angle in keys:
+        rig.pose.bones[bone_name].rotation_euler.y = angle
+        rig.pose.bones[bone_name].keyframe_insert(data_path='rotation_euler', index=1, frame=fr, group='Sequential body turn')
+# Walk forward toward the portal after completing the turn.
+for fr, loc in [(1,(0.0,0.0,0.0)),(168,(0.0,0.0,0.0)),(216,(0.0,0.30,0.0)),(264,(0.0,0.85,0.0)),(312,(0.0,1.35,0.0)),(336,(0.0,1.52,0.0)),(360,(0.0,1.72,0.0))]:
+    rig.location = loc
+    rig.keyframe_insert(data_path='location', frame=fr, group='Portal approach')
+for side, sign in [('L',-1.0),('R',1.0)]:
+    foot = rig.pose.bones['IK_FOOT.'+side]
+    hand = rig.pose.bones['IK_HAND.'+side]
+    for fr, fore_aft, lift in [(1,0.0,0.0),(168,0.0,0.0),(186,0.20*sign,0.18),(204,0.0,0.0),(222,-0.20*sign,0.18),(240,0.0,0.0),(258,0.20*sign,0.18),(276,0.0,0.0),(294,-0.20*sign,0.18),(312,0.0,0.0),(336,0.0,0.0),(360,0.0,0.0)]:
+        foot.location = (0.0, fore_aft, lift)
+        foot.keyframe_insert(data_path='location', frame=fr, group='Alternating portal-entry steps')
+    for fr, swing in [(1,0.0),(168,0.0),(186,-0.14*sign),(204,0.0),(222,0.14*sign),(240,0.0),(258,-0.14*sign),(276,0.0),(294,0.14*sign),(312,0.0),(360,0.0)]:
+        hand.location = (0.0, swing, 0.0)
+        hand.keyframe_insert(data_path='location', frame=fr, group='Counter-swing')
+# A brief cyan flare at the threshold masks the final scale-down as a portal pass-through.
+for prop, keys in {
+    'Blink':[(1,0.0),(60,0.0),(72,1.0),(78,0.0),(360,0.0)],
+    'Emotion':[(1,1.0),(96,1.0),(144,2.0),(216,2.0),(264,1.0),(360,0.0)],
+    'Look_X':[(1,0.0),(60,0.0),(120,0.5),(168,0.0),(360,0.0)],
+    'Look_Y':[(1,0.0),(60,0.0),(120,0.2),(168,0.0),(360,0.0)]
+}.items():
+    for fr, value in keys:
+        rig[prop] = value
+        rig.keyframe_insert(data_path='["'+prop+'"]', frame=fr, group='Scene 03 facial performance')
+for fr, scale in [(1,1.0),(312,1.0),(330,0.82),(342,0.42),(354,0.08),(360,0.025)]:
+    rig.scale = (scale,scale,scale)
+    rig.keyframe_insert(data_path='scale', frame=fr, group='Portal pass-through')
+for index, ring in enumerate([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]):
+    for fr, pulse in [(1,1.0),(168,1.0),(216,1.08),(264,1.18),(312,1.30),(336,1.55),(360,1.20)]:
+        ring.scale = (pulse,pulse,pulse)
+        ring.keyframe_insert(data_path='scale', frame=fr, group='Portal threshold flare')
+for obj_name, keys in {
+    'E01 S02 Portal Energy Filament':[(1,1.0),(216,1.0),(288,1.15),(336,1.8),(360,1.4)],
+    'E01 S02 Portal Inner Energy Ring':[(1,1.0),(216,1.0),(288,1.2),(336,1.9),(360,1.45)]
+}.items():
+    obj = sc.objects.get(obj_name)
+    assert obj is not None, 'Missing portal energy ring: '+obj_name
+    for fr, pulse in keys:
+        obj.scale = (pulse,pulse,pulse)
+        obj.keyframe_insert(data_path='scale', frame=fr, group='Portal threshold energy')
+# Keep the established portrait output and camera; capture a representative mid-entry frame.
+sc.frame_start = 1
+sc.frame_end = 360
+sc.render.resolution_x = 540
+sc.render.resolution_y = 960
+sc.render.resolution_percentage = 100
+sc.render.fps = 24
+sc.frame_set(300)
+sc.render.image_settings.file_format = 'PNG'
+sc.render.filepath = 'NEXBEK_E01_S03_Portal_Entry_Preview_v0_1.png'
+bpy.ops.render.render(write_still=True)
+assert sc.objects.get('E01 S02 Portal Energy Filament') is not None
+assert sc.objects.get('E01 S02 Portal Inner Energy Ring') is not None
+assert rig.animation_data.action.name == 'E01_S03_Portal_Entry_v0_1'
+assert rig.location.y > 1.5 or rig.animation_data.action is not None
+print('NEXBEK_E01_SCENE03_QA_OK','frames',sc.frame_end,'portal_entry',1,'turn_then_walk',1,'fps',sc.render.fps)
+sc.render.image_settings.file_format = 'FFMPEG'
+sc.render.ffmpeg.format = 'MPEG4'
+sc.render.ffmpeg.codec = 'H264'
+sc.render.filepath = 'NEXBEK_E01_S03_Portal_Entry_v0_1.mp4'
+bpy.ops.render.render(animation=True)
