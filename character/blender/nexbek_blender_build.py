@@ -510,3 +510,77 @@ assert len([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]) == 3
 assert len([o for o in sc.objects if o.name.startswith('E01 Data Particle')]) == 22
 print('NEXBEK_E01_SCENE01_QA_OK','frames',sc.frame_end,'portal_rings',3,'particles',22,'fps',sc.render.fps)
 bpy.ops.render.render(animation=True)
+
+
+# --- First episode, scene 02: portal activation and first reaction ---
+# Reuse the approved hero model and digital stage. The portal powers up while
+# NEXBEK notices it; keep the motion readable and deliberately simple.
+rig.animation_data_create()
+rig.animation_data.action = bpy.data.actions.new('E01_S02_Portal_Activation_v0_1')
+rig.location = (0.0, 0.0, 0.0)
+rig.rotation_euler = (0.0, 0.0, 0.0)
+for bone_name in ['ROOT', 'HEAD', 'CHEST']:
+    rig.pose.bones[bone_name].rotation_mode = 'XYZ'
+    rig.pose.bones[bone_name].rotation_euler = (0.0, 0.0, 0.0)
+    rig.pose.bones[bone_name].location = (0.0, 0.0, 0.0)
+for fr, angle in [(1,0.0),(48,0.0),(96,-0.10),(144,-0.18),(216,-0.18),(288,-0.08),(360,0.0)]:
+    rig.pose.bones['HEAD'].rotation_euler.z = angle
+    rig.pose.bones['HEAD'].keyframe_insert(data_path='rotation_euler', index=2, frame=fr, group='Portal reaction head turn')
+for fr, angle in [(1,0.0),(72,0.0),(120,-0.035),(192,-0.035),(264,0.0),(360,0.0)]:
+    rig.pose.bones['ROOT'].rotation_euler.z = angle
+    rig.pose.bones['ROOT'].keyframe_insert(data_path='rotation_euler', index=2, frame=fr, group='Portal reaction body anticipation')
+for fr, amount in [(1,1.0),(72,1.0),(120,1.035),(192,1.035),(264,1.0),(360,1.0)]:
+    rig.pose.bones['CHEST'].scale.z = amount
+    rig.pose.bones['CHEST'].keyframe_insert(data_path='scale', index=2, frame=fr, group='Portal reaction breath')
+for fr, value in [(1,0.0),(60,0.0),(72,1.0),(78,0.0),(240,0.0),(246,1.0),(252,0.0),(360,0.0)]:
+    rig['Blink'] = value
+    rig.keyframe_insert(data_path='["Blink"]', frame=fr, group='Scene 02 facial performance')
+for fr, value in [(1,0.0),(120,0.0),(156,0.45),(240,0.45),(300,0.0),(360,0.0)]:
+    rig['Emotion'] = value
+    rig.keyframe_insert(data_path='["Emotion"]', frame=fr, group='Scene 02 wonder response')
+
+portal_core_mat = emission_material('E01 S02 Portal Core', (0.025,0.35,1.0), 0.15)
+bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.52, depth=0.035, location=(0,1.82,2.45))
+portal_core = bpy.context.object
+portal_core.name = 'E01 S02 Portal Core'
+portal_core.rotation_euler.x = math.radians(90)
+portal_core.data.materials.append(portal_core_mat)
+portal_core.scale = (0.18,0.18,0.18)
+portal_core.keyframe_insert(data_path='scale', frame=1, group='Portal materialization')
+portal_core.scale = (1.0,1.0,1.0)
+portal_core.keyframe_insert(data_path='scale', frame=132, group='Portal materialization')
+portal_core.scale = (1.06,1.06,1.06)
+portal_core.keyframe_insert(data_path='scale', frame=180, group='Portal pulse')
+portal_core.scale = (1.0,1.0,1.0)
+portal_core.keyframe_insert(data_path='scale', frame=240, group='Portal pulse')
+portal_core.scale = (1.02,1.02,1.02)
+portal_core.keyframe_insert(data_path='scale', frame=360, group='Portal pulse')
+core_shader = portal_core_mat.node_tree.nodes.get('Principled BSDF')
+for fr, strength in [(1,0.15),(72,0.15),(120,2.2),(180,3.0),(240,2.1),(300,2.6),(360,2.6)]:
+    core_shader.inputs['Emission Strength'].default_value = strength
+    core_shader.inputs['Emission Strength'].keyframe_insert(data_path='default_value', frame=fr, group='Portal energy pulse')
+for index, ring in enumerate([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]):
+    base = 1.0 + index*0.025
+    for fr, pulse in [(1,0.82),(72,0.82),(120,1.0),(180,1.08),(240,1.0),(300,1.05),(360,1.05)]:
+        ring.scale = (base*pulse,base*pulse,base*pulse)
+        ring.keyframe_insert(data_path='scale', frame=fr, group='Portal ring activation')
+# Keep the same established camera and 9:16 output standard.
+sc.frame_start = 1
+sc.frame_end = 360
+sc.render.resolution_x = 540
+sc.render.resolution_y = 960
+sc.render.resolution_percentage = 100
+sc.render.fps = 24
+sc.render.image_settings.file_format = 'PNG'
+sc.frame_set(180)
+sc.render.filepath = 'NEXBEK_E01_S02_Portal_Activation_Preview_v0_1.png'
+bpy.ops.render.render(write_still=True)
+assert len([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]) == 3
+assert sc.objects.get('E01 S02 Portal Core') is not None
+assert rig.pose.bones.get('HEAD') is not None and rig.pose.bones.get('ROOT') is not None
+print('NEXBEK_E01_SCENE02_QA_OK','frames',sc.frame_end,'portal_rings',3,'portal_core',1,'fps',sc.render.fps)
+sc.render.image_settings.file_format = 'FFMPEG'
+sc.render.ffmpeg.format = 'MPEG4'
+sc.render.ffmpeg.codec = 'H264'
+sc.render.filepath = 'NEXBEK_E01_S02_Portal_Activation_v0_1.mp4'
+bpy.ops.render.render(animation=True)
