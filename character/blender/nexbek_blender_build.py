@@ -623,7 +623,7 @@ for bone_name, keys in {
         rig.pose.bones[bone_name].rotation_euler.y = angle
         rig.pose.bones[bone_name].keyframe_insert(data_path='rotation_euler', index=1, frame=fr, group='Sequential body turn')
 # Walk forward toward the portal after completing the turn.
-for fr, loc in [(1,(0.0,0.0,0.0)),(168,(0.0,0.0,0.0)),(216,(0.0,0.62,0.0)),(264,(0.0,1.45,0.0)),(312,(0.0,2.45,0.0)),(336,(0.0,3.25,0.0)),(360,(0.0,4.10,0.0))]:
+for fr, loc in [(1,(0.0,0.0,0.0)),(168,(0.0,0.0,0.0)),(216,(0.0,0.62,0.0)),(264,(0.0,1.45,0.0)),(312,(0.0,2.45,0.0)),(336,(0.0,3.60,0.0)),(360,(0.0,5.00,0.0))]:
     rig.location = loc
     rig.keyframe_insert(data_path='location', frame=fr, group='Portal approach')
 for side, sign in [('L',-1.0),('R',1.0)]:
@@ -645,7 +645,7 @@ for prop, keys in {
     for fr, value in keys:
         rig[prop] = value
         rig.keyframe_insert(data_path='["'+prop+'"]', frame=fr, group='Scene 03 facial performance')
-for fr, scale in [(1,1.0),(312,1.0),(330,0.96),(342,0.72),(354,0.30),(360,0.06)]:
+for fr, scale in [(1,1.0),(312,1.0),(330,0.92),(342,0.58),(354,0.16),(360,0.0)]:
     rig.scale = (scale,scale,scale)
     rig.keyframe_insert(data_path='scale', frame=fr, group='Portal pass-through')
 for index, ring in enumerate([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]):
@@ -668,7 +668,7 @@ entry_flare = bpy.context.object
 entry_flare.name = 'E01 S03 Portal Entry Flare'
 entry_flare.rotation_euler.x = math.radians(90)
 entry_flare.data.materials.append(flare_mat)
-for fr, pulse in [(1,0.02),(288,0.02),(312,0.28),(324,0.85),(336,1.45),(348,1.80),(360,0.18)]:
+for fr, pulse in [(1,0.02),(288,0.02),(312,0.30),(324,0.95),(336,1.65),(348,2.10),(360,0.32)]:
     entry_flare.scale = (pulse,pulse,pulse)
     entry_flare.keyframe_insert(data_path='scale', frame=fr, group='Portal entry energy flash')
 # Keep the established portrait output and camera; capture a representative mid-entry frame.
