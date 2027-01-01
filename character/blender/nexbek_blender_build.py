@@ -692,3 +692,177 @@ sc.render.ffmpeg.format = 'MPEG4'
 sc.render.ffmpeg.codec = 'H264'
 sc.render.filepath = 'NEXBEK_E01_S03_Portal_Entry_v0_1.mp4'
 bpy.ops.render.render(animation=True)
+
+
+# --- First episode, scene 04: arrival in the real natural world ---
+# Scene 03 ends with NEXBEK fully disappearing into the portal. Scene 04
+# begins after the portal flash fades, with NEXBEK safely in a bright meadow.
+rig.animation_data_create()
+rig.animation_data.action = bpy.data.actions.new('E01_S04_Real_World_Arrival_v0_1')
+rig.location = (0.0, 0.0, 0.0)
+rig.rotation_mode = 'XYZ'
+rig.rotation_euler = (0.0, 0.0, 0.0)
+rig.scale = (1.0, 1.0, 1.0)
+for pb in rig.pose.bones:
+    pb.rotation_mode = 'XYZ'
+    pb.location = (0.0, 0.0, 0.0)
+    pb.rotation_euler = (0.0, 0.0, 0.0)
+    pb.scale = (1.0, 1.0, 1.0)
+for prop in ['Blink','Smile','Look_X','Look_Y','Emotion']:
+    rig[prop] = 0.0
+
+# Remove the digital stage from this scene without deleting reusable assets.
+for obj in sc.objects:
+    if (obj.name == 'Studio Cyclorama'
+        or obj.name == 'E01 Digital Awakening Platform'
+        or obj.name.startswith('E01 Portal Ring')
+        or obj.name.startswith('E01 Data Particle')
+        or obj.name.startswith('E01 S02 Portal')
+        or obj.name.startswith('E01 S03 Portal')):
+        obj.hide_render = True
+
+# Bright meadow floor and a soft blue sky backdrop.
+grass_mat = mat('E01 S04 Meadow Grass', (0.12,0.34,0.075), 0.0, 0.88)
+sky_mat = emission_material('E01 S04 Morning Sky', (0.22,0.58,0.92), 0.72)
+bpy.ops.mesh.primitive_plane_add(size=200, location=(0,0,-0.035))
+meadow = bpy.context.object
+meadow.name = 'E01 S04 Natural Meadow Ground'
+meadow.data.materials.append(grass_mat)
+bpy.ops.mesh.primitive_plane_add(size=200, location=(0,10,7))
+sky = bpy.context.object
+sky.name = 'E01 S04 Sky Backdrop'
+sky.rotation_euler.x = math.radians(90)
+sky.data.materials.append(sky_mat)
+
+bark = mat('E01 S04 Tree Bark', (0.20,0.095,0.035), 0.0, 0.9)
+leaf_a = mat('E01 S04 Leaf Green', (0.075,0.34,0.095), 0.0, 0.82)
+leaf_b = mat('E01 S04 Leaf Light', (0.20,0.52,0.12), 0.0, 0.78)
+flower_white = mat('E01 S04 Wildflower Cream', (0.98,0.88,0.58), 0.0, 0.55)
+flower_yellow = mat('E01 S04 Wildflower Gold', (1.0,0.58,0.06), 0.0, 0.5)
+stem_mat = mat('E01 S04 Flower Stem', (0.055,0.24,0.045), 0.0, 0.9)
+
+# Three readable stylized trees frame the character without hiding the face.
+for idx, (tx,ty,h) in enumerate([(-3.0,4.2,4.0),(3.1,4.8,4.5),(-4.4,7.0,3.4)]):
+    trunk = rod('E01 S04 Tree Trunk '+str(idx+1),
+                (tx,ty,0.0),(tx,ty,h*0.62),0.16,bark)
+    for j,(dx,dz,scale) in enumerate([(0,h*0.72,0.95),(-0.42,h*0.68,0.72),(0.42,h*0.68,0.74),(0,h*0.91,0.72)]):
+        canopy = uv('E01 S04 Tree Canopy '+str(idx+1)+' '+str(j+1),
+                    (tx+dx,ty,h*0.62+dz*0.38),(scale,scale*0.78,scale*0.82),
+                    leaf_a if (idx+j)%2 else leaf_b)
+
+# Low grass tufts add depth but remain below the character's silhouette.
+for i in range(42):
+    gx = ((i*17)%31-15)*0.24
+    gy = -1.0 + ((i*11)%19)*0.34
+    if abs(gx) < 0.82 and gy < 1.0:
+        continue
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.035,
+        radius2=0.0, depth=0.22+((i%3)*0.035), location=(gx,gy,0.10))
+    blade = bpy.context.object
+    blade.name = 'E01 S04 Grass Tuft '+str(i+1)
+    blade.data.materials.append(leaf_a if i%2 else leaf_b)
+    blade.rotation_euler.y = math.radians((i%5-2)*8)
+
+# Small wildflowers sit near the frame edges, not in front of NEXBEK.
+for idx,(fx,fy) in enumerate([(-1.55,-1.25),(1.55,-0.9),(-2.2,1.0),(2.15,1.35)]):
+    rod('E01 S04 Flower Stem '+str(idx+1),(fx,fy,0.0),(fx,fy,0.34),0.025,stem_mat)
+    for petal in range(5):
+        a=petal*math.tau/5
+        uv('E01 S04 Flower Petal '+str(idx+1)+' '+str(petal+1),
+           (fx+math.cos(a)*0.095,fy+math.sin(a)*0.095,0.36),
+           (0.075,0.055,0.045),flower_white if idx%2==0 else flower_yellow)
+    uv('E01 S04 Flower Centre '+str(idx+1),(fx,fy,0.39),(0.045,0.045,0.04),flower_yellow)
+
+# Soft clouds in the far background.
+cloud_mat = emission_material('E01 S04 Soft Cloud', (0.88,0.95,1.0), 0.45)
+for idx,(cx,cy,cz) in enumerate([(-3.7,9.2,6.0),(0.2,9.5,6.8),(4.0,9.0,6.2)]):
+    for j,(dx,scale) in enumerate([(-0.42,0.48),(0.0,0.62),(0.45,0.44)]):
+        cloud = uv('E01 S04 Cloud '+str(idx+1)+' '+str(j+1),
+                   (cx+dx,cy,cz),(scale,0.20,scale*0.55),cloud_mat)
+
+# A faint arrival ring fades away during the opening seconds.
+arrival_mat = emission_material('E01 S04 Arrival Energy', (0.12,0.62,1.0), 2.8)
+bpy.ops.mesh.primitive_torus_add(major_segments=96,minor_segments=16,
+    major_radius=1.08,minor_radius=0.045,location=(0.0,1.55,2.15))
+arrival_ring = bpy.context.object
+arrival_ring.name = 'E01 S04 Fading Arrival Ring'
+arrival_ring.rotation_euler.x = math.radians(90)
+arrival_ring.data.materials.append(arrival_mat)
+for fr,scal in [(1,1.0),(18,0.92),(42,0.48),(66,0.02),(360,0.02)]:
+    arrival_ring.scale = (scal,scal,scal)
+    arrival_ring.keyframe_insert(data_path='scale',frame=fr,group='Arrival ring fade')
+
+# Reframe to a front-facing portrait composition and soften the daylight.
+cam.location = (0.0,-11.2,3.65)
+cam.rotation_euler = (Vector((0.0,0.5,2.2))-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.data.lens = 52
+sc.camera = cam
+sc.world.color = (0.48,0.68,0.88)
+for light_name,loc,power,size in [
+    ('Key',(4,-5,7),720,5),('Fill',(-4,-3,4),520,5),('Rim',(1,4,6),700,4)]:
+    light = bpy.data.objects.get(light_name)
+    if light and light.type == 'LIGHT':
+        light.location = loc
+        light.data.energy = power
+        light.data.shape = 'DISK'
+        light.data.size = size
+        light.rotation_euler = (Vector((0,0,2.2))-light.location).to_track_quat('-Z','Y').to_euler()
+bpy.ops.object.light_add(type='SUN',location=(0,-4,8))
+sun = bpy.context.object
+sun.name = 'E01 S04 Natural Sun'
+sun.data.energy = 1.25
+sun.data.angle = math.radians(18)
+sun.rotation_euler = (math.radians(24),math.radians(-18),math.radians(-22))
+
+# NEXBEK steadies himself, looks around, and reacts with quiet wonder.
+for fr,z in [(1,0.0),(18,0.035),(42,0.0),(96,0.018),(150,0.0),(240,0.012),(360,0.0)]:
+    rig.pose.bones['ROOT'].location.z = z
+    rig.pose.bones['ROOT'].keyframe_insert(data_path='location',index=2,frame=fr,group='Arrival balance')
+for fr,angle in [(1,0.10),(24,0.02),(54,-0.16),(96,-0.08),(144,0.16),(192,0.08),(240,0.0),(360,0.0)]:
+    rig.pose.bones['HEAD'].rotation_euler.y = angle
+    rig.pose.bones['HEAD'].keyframe_insert(data_path='rotation_euler',index=1,frame=fr,group='Look around')
+for fr,angle in [(1,-0.08),(24,0.0),(60,0.04),(120,0.0),(180,-0.035),(240,0.0),(360,0.0)]:
+    rig.pose.bones['HEAD'].rotation_euler.x = angle
+    rig.pose.bones['HEAD'].keyframe_insert(data_path='rotation_euler',index=0,frame=fr,group='Head lift')
+for fr,angle in [(1,0.0),(42,0.0),(84,0.08),(126,0.0),(180,-0.06),(228,0.0),(360,0.0)]:
+    rig.pose.bones['CHEST'].rotation_euler.y = angle
+    rig.pose.bones['CHEST'].keyframe_insert(data_path='rotation_euler',index=1,frame=fr,group='Body reaction')
+for side,sign in [('L',-1.0),('R',1.0)]:
+    hand=rig.pose.bones['IK_HAND.'+side]
+    for fr,lift in [(1,0.10),(24,0.06),(60,0.0),(120,0.02),(180,0.0),(360,0.0)]:
+        hand.location=(0.0,0.0,lift)
+        hand.keyframe_insert(data_path='location',frame=fr,group='Arrival hand balance')
+for prop,keys in {
+    'Blink':[(1,0.0),(48,0.0),(54,1.0),(60,0.0),(168,0.0),(174,1.0),(180,0.0),(360,0.0)],
+    'Smile':[(1,0.0),(96,0.0),(144,0.25),(240,0.38),(360,0.38)],
+    'Emotion':[(1,2.0),(48,2.0),(96,1.0),(240,1.0),(360,1.0)],
+    'Look_X':[(1,0.0),(60,-0.35),(108,-0.35),(156,0.42),(216,0.42),(276,0.0),(360,0.0)],
+    'Look_Y':[(1,0.1),(60,0.0),(156,0.12),(216,0.0),(360,0.0)]
+}.items():
+    for fr,value in keys:
+        rig[prop]=value
+        rig.keyframe_insert(data_path='["'+prop+'"]',frame=fr,group='Scene 04 facial performance')
+
+sc.frame_start=1
+sc.frame_end=360
+sc.render.resolution_x=540
+sc.render.resolution_y=960
+sc.render.resolution_percentage=100
+sc.render.fps=24
+sc.eevee.taa_render_samples=32
+assert sc.objects.get('E01 S04 Natural Meadow Ground') is not None
+assert sc.objects.get('E01 S04 Sky Backdrop') is not None
+assert len([o for o in sc.objects if o.name.startswith('E01 S04 Tree Trunk')]) == 3
+assert sc.objects.get('E01 S04 Fading Arrival Ring') is not None
+assert not any('butterfly' in o.name.lower() for o in sc.objects)
+assert all(o.hide_render for o in sc.objects if o.name.startswith('E01 Portal Ring'))
+print('NEXBEK_E01_SCENE04_QA_OK','frames',sc.frame_end,'natural_trees',3,'arrival_ring',1,'butterfly',0,'fps',sc.render.fps)
+sc.render.image_settings.file_format='PNG'
+sc.frame_set(120)
+sc.render.filepath='NEXBEK_E01_S04_Real_World_Arrival_Preview_v0_1.png'
+bpy.ops.render.render(write_still=True)
+sc.render.image_settings.file_format='FFMPEG'
+sc.render.ffmpeg.format='MPEG4'
+sc.render.ffmpeg.codec='H264'
+sc.render.filepath='NEXBEK_E01_S04_Real_World_Arrival_v0_1.mp4'
+bpy.ops.render.render(animation=True)
