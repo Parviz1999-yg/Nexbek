@@ -623,16 +623,16 @@ for bone_name, keys in {
         rig.pose.bones[bone_name].rotation_euler.y = angle
         rig.pose.bones[bone_name].keyframe_insert(data_path='rotation_euler', index=1, frame=fr, group='Sequential body turn')
 # Walk forward toward the portal after completing the turn.
-for fr, loc in [(1,(0.0,0.0,0.0)),(168,(0.0,0.0,0.0)),(216,(0.0,0.30,0.0)),(264,(0.0,0.85,0.0)),(312,(0.0,1.35,0.0)),(336,(0.0,1.52,0.0)),(360,(0.0,1.72,0.0))]:
+for fr, loc in [(1,(0.0,0.0,0.0)),(168,(0.0,0.0,0.0)),(216,(0.0,0.48,0.0)),(264,(0.0,1.15,0.0)),(312,(0.0,1.85,0.0)),(336,(0.0,2.35,0.0)),(360,(0.0,3.05,0.0))]:
     rig.location = loc
     rig.keyframe_insert(data_path='location', frame=fr, group='Portal approach')
 for side, sign in [('L',-1.0),('R',1.0)]:
     foot = rig.pose.bones['IK_FOOT.'+side]
     hand = rig.pose.bones['IK_HAND.'+side]
-    for fr, fore_aft, lift in [(1,0.0,0.0),(168,0.0,0.0),(186,0.20*sign,0.18),(204,0.0,0.0),(222,-0.20*sign,0.18),(240,0.0,0.0),(258,0.20*sign,0.18),(276,0.0,0.0),(294,-0.20*sign,0.18),(312,0.0,0.0),(336,0.0,0.0),(360,0.0,0.0)]:
+    for fr, fore_aft, lift in [(1,0.0,0.0),(168,0.0,0.0),(186,0.32*sign,0.28),(204,0.0,0.0),(222,-0.32*sign,0.28),(240,0.0,0.0),(258,0.32*sign,0.28),(276,0.0,0.0),(294,-0.32*sign,0.28),(312,0.0,0.0),(336,0.0,0.0),(360,0.0,0.0)]:
         foot.location = (0.0, fore_aft, lift)
         foot.keyframe_insert(data_path='location', frame=fr, group='Alternating portal-entry steps')
-    for fr, swing in [(1,0.0),(168,0.0),(186,-0.14*sign),(204,0.0),(222,0.14*sign),(240,0.0),(258,-0.14*sign),(276,0.0),(294,0.14*sign),(312,0.0),(360,0.0)]:
+    for fr, swing in [(1,0.0),(168,0.0),(186,-0.24*sign),(204,0.0),(222,0.24*sign),(240,0.0),(258,-0.24*sign),(276,0.0),(294,0.24*sign),(312,0.0),(336,0.0),(360,0.0)]:
         hand.location = (0.0, swing, 0.0)
         hand.keyframe_insert(data_path='location', frame=fr, group='Counter-swing')
 # A brief cyan flare at the threshold masks the final scale-down as a portal pass-through.
@@ -645,7 +645,7 @@ for prop, keys in {
     for fr, value in keys:
         rig[prop] = value
         rig.keyframe_insert(data_path='["'+prop+'"]', frame=fr, group='Scene 03 facial performance')
-for fr, scale in [(1,1.0),(312,1.0),(330,0.82),(342,0.42),(354,0.08),(360,0.025)]:
+for fr, scale in [(1,1.0),(312,1.0),(330,1.0),(342,0.92),(354,0.68),(360,0.42)]:
     rig.scale = (scale,scale,scale)
     rig.keyframe_insert(data_path='scale', frame=fr, group='Portal pass-through')
 for index, ring in enumerate([o for o in sc.objects if o.name.startswith('E01 Portal Ring')]):
@@ -661,6 +661,16 @@ for obj_name, keys in {
     for fr, pulse in keys:
         obj.scale = (pulse,pulse,pulse)
         obj.keyframe_insert(data_path='scale', frame=fr, group='Portal threshold energy')
+# Add a readable energy threshold flash as the character crosses the aperture.
+flare_mat = emission_material('E01 S03 Portal Threshold Flare', (0.18,0.72,1.0), 5.0)
+bpy.ops.mesh.primitive_torus_add(major_segments=128, minor_segments=24, major_radius=1.20, minor_radius=0.085, location=(0.0,1.72,2.45))
+entry_flare = bpy.context.object
+entry_flare.name = 'E01 S03 Portal Entry Flare'
+entry_flare.rotation_euler.x = math.radians(90)
+entry_flare.data.materials.append(flare_mat)
+for fr, pulse in [(1,0.02),(288,0.02),(312,0.22),(324,0.75),(336,1.55),(348,0.82),(360,0.08)]:
+    entry_flare.scale = (pulse,pulse,pulse)
+    entry_flare.keyframe_insert(data_path='scale', frame=fr, group='Portal entry energy flash')
 # Keep the established portrait output and camera; capture a representative mid-entry frame.
 sc.frame_start = 1
 sc.frame_end = 360
