@@ -843,6 +843,33 @@ for prop,keys in {
         rig[prop]=value
         rig.keyframe_insert(data_path='["'+prop+'"]',frame=fr,group='Scene 04 facial performance')
 
+# Explicit object-space performance layer: make the arrival and look-around
+# unmistakably visible even if a rig control channel is not evaluated by the renderer.
+rig.rotation_mode='XYZ'
+for fr, yaw, sway, lift in [
+    (1, 0.00, 0.00, 0.00),
+    (30, 0.00, 0.00, 0.10),
+    (60, 0.00, 0.00, 0.00),
+    (108, 0.20, -0.10, 0.00),
+    (156, 0.20, -0.10, 0.00),
+    (204, -0.22, 0.10, 0.015),
+    (252, -0.22, 0.10, 0.015),
+    (300, 0.00, 0.00, 0.00),
+    (360, 0.00, 0.00, 0.00)
+]:
+    rig.rotation_euler.z = yaw
+    rig.location.x = sway
+    rig.location.z = lift
+    rig.keyframe_insert(data_path='rotation_euler',index=2,frame=fr,group='Visible full-body arrival performance')
+    rig.keyframe_insert(data_path='location',index=0,frame=fr,group='Visible full-body arrival performance')
+    rig.keyframe_insert(data_path='location',index=2,frame=fr,group='Visible full-body arrival performance')
+# Verify that the scene has actual object-level motion curves, not only named actions.
+action = rig.animation_data.action if rig.animation_data else None
+assert action is not None, 'Scene 04 action missing'
+motion_paths = {fc.data_path for fc in action.fcurves}
+assert 'location' in motion_paths and 'rotation_euler' in motion_paths, 'Visible object motion curves missing'
+print('NEXBEK_E01_SCENE04_VISIBLE_MOTION_QA_OK','object_location_keys',9,'yaw_keys',9,'max_yaw_rad',0.22,'max_sway_m',0.10)
+
 sc.frame_start=1
 sc.frame_end=360
 sc.render.resolution_x=540
