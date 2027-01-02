@@ -1,0 +1,72 @@
+name: Build NEXBEK 3D assets
+on:
+  push:
+    branches:
+      - feature/nexbek-real-3d-rig-v0-1
+    paths:
+      - 'character/blender/**'
+      - '.github/workflows/build-nexbek-3d.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy libegl1 libgl1
+          blender --version
+      - name: Build native 3D assets
+        run: |
+          set -euxo pipefail
+          mkdir -p build/nexbek
+          cd build/nexbek
+          blender --background --python "$GITHUB_WORKSPACE/character/blender/nexbek_blender_build.py" 2>&1 | tee build.log
+          test -s NEXBEK_Rig_v1_4_5.blend
+          test -s NEXBEK_Rig_v1_4_5.fbx
+          test -s NEXBEK_Preview_v1_4_5.png
+          test -s NEXBEK_Facial_Rig_Animation_v1_4_5.mp4
+          test -s NEXBEK_Walk_Turn_Test_v1_4_5.mp4
+          test -s NEXBEK_Facial_Rig_Test_v1_4_5.png
+          test -s NEXBEK_E01_S01_Digital_Awakening_Preview_v0_1.png
+          test -s NEXBEK_E01_S01_Digital_Awakening_v0_1.mp4
+          test -s NEXBEK_E01_S02_Portal_Activation_Preview_v0_1.png
+          test -s NEXBEK_E01_S02_Portal_Activation_v0_1.mp4
+          test -s NEXBEK_E01_S03_Portal_Entry_Preview_v0_1.png
+          test -s NEXBEK_E01_S03_Portal_Entry_v0_1.mp4
+          test -s NEXBEK_E01_S04_Real_World_Arrival_Preview_v0_1.png
+          test -s NEXBEK_E01_S04_Real_World_Arrival_v0_1.mp4
+          grep -q 'NEXBEK_RIG_QA_OK' build.log
+          grep -q 'NEXBEK_WALK_TURN_QA_OK' build.log
+          grep -q 'NEXBEK_FOOT_CONTACT_QA_OK' build.log
+          grep -q 'NEXBEK_WEIGHT_SHIFT_QA_OK' build.log
+          grep -q 'NEXBEK_MATERIAL_SURFACE_QA_OK' build.log
+          grep -q 'NEXBEK_GAIT_MOTION_NUMERIC_QA_OK' build.log
+          grep -q 'NEXBEK_E01_SCENE01_QA_OK' build.log
+          grep -q 'NEXBEK_E01_SCENE02_QA_OK' build.log
+          grep -q 'NEXBEK_E01_SCENE03_QA_OK' build.log
+          grep -q 'NEXBEK_E01_SCENE04_QA_OK' build.log
+          grep -q 'NEXBEK_E01_SCENE04_VISIBLE_MOTION_QA_OK' build.log
+      - name: Upload Blender assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXBEK-3D-assets-v1.4.7
+          path: |
+            build/nexbek/NEXBEK_Rig_v1_4_5.blend
+            build/nexbek/NEXBEK_Rig_v1_4_5.fbx
+            build/nexbek/NEXBEK_Preview_v1_4_5.png
+            build/nexbek/NEXBEK_Facial_Rig_Test_v1_4_5.png
+            build/nexbek/NEXBEK_E01_S01_Digital_Awakening_Preview_v0_1.png
+            build/nexbek/NEXBEK_E01_S01_Digital_Awakening_v0_1.mp4
+            build/nexbek/NEXBEK_E01_S02_Portal_Activation_Preview_v0_1.png
+            build/nexbek/NEXBEK_E01_S02_Portal_Activation_v0_1.mp4
+            build/nexbek/NEXBEK_E01_S03_Portal_Entry_Preview_v0_1.png
+            build/nexbek/NEXBEK_E01_S03_Portal_Entry_v0_1.mp4
+            build/nexbek/NEXBEK_E01_S04_Real_World_Arrival_Preview_v0_1.png
+            build/nexbek/NEXBEK_E01_S04_Real_World_Arrival_v0_1.mp4
+            build/nexbek/NEXBEK_Facial_Rig_Animation_v1_4_5.mp4
+            build/nexbek/NEXBEK_Walk_Turn_Test_v1_4_5.mp4
+          if-no-files-found: error
+
+# v1.4.5: make the first awakening legible (sleepy eyes, head lift, chest breathing); numeric gait marker is not visual acceptance.
